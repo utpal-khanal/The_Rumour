@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>THE RUMOUR</title>
+<style>
+#coach{position:absolute;z-index:5;display:none;background:var(--ink);color:#fbf6ea;padding:.65em .85em;font-size:calc(var(--u)*1.05);line-height:1.35;width:max-content;max-width:34%;box-shadow:.22em .28em 0 var(--red);pointer-events:auto;border-radius:.15em}
+#coach b{color:#ffd2a6}#coach .btn{display:block;margin:.55em auto 0;font-size:.95em;padding:.3em 1em}
+#coach .tl{font-size:.7em;letter-spacing:.25em;color:#c9bca5;display:block;margin-bottom:.2em}
+#ring{position:absolute;z-index:5;display:none;border:.22em solid var(--red);border-radius:.6em;pointer-events:none;animation:ring 1s infinite}
+@keyframes ring{0%,100%{box-shadow:0 0 0 0 rgba(212,32,44,.55)}50%{box-shadow:0 0 0 .6em rgba(212,32,44,0)}}
+#who .pb.on{background:#fff;outline:.15em dashed var(--red);outline-offset:.12em}
+
+:root{--paper:#f3ead6;--ink:#1d1a17;--red:#d4202c;--fade:#8a7f6c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#2a2622;overflow:hidden;font-family:Georgia,'Times New Roman',serif;color:var(--ink);user-select:none;-webkit-user-select:none}
+#stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);aspect-ratio:16/9;width:min(100vw,177.78vh);background:var(--paper);box-shadow:0 0 60px rgba(0,0,0,.6);overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+.ui{position:absolute;font-size:calc(var(--u)*1)}
+#hud{position:absolute;inset:0;pointer-events:none}
+#head{position:absolute;left:2%;right:2%;top:2.2%;background:var(--paper);border-top:.35em double var(--ink);border-bottom:.15em solid var(--ink);padding:.35em .8em .45em;font-size:calc(var(--u)*1.9);line-height:1.15;text-align:center;font-weight:bold;letter-spacing:.01em;min-height:2.1em;box-shadow:0 .2em .6em rgba(0,0,0,.08)}
+#head .lbl{display:block;font-size:.42em;letter-spacing:.35em;font-weight:normal;color:var(--fade);margin-bottom:.15em}
+#head .w{display:inline-block;transition:color .4s}
+#head .w.new{color:var(--red);animation:pop .5s}
+@keyframes pop{0%{transform:scale(1.6) rotate(-6deg)}60%{transform:scale(.9)}100%{transform:none}}
+#goal{position:absolute;left:2%;top:17.5%;width:27%;background:#fbf6ea;border:.12em solid var(--ink);padding:.6em .8em;font-size:calc(var(--u)*1.05);transform:rotate(-1.2deg);box-shadow:.25em .3em 0 rgba(29,26,23,.85)}
+#goal b{display:block;font-size:.72em;letter-spacing:.25em;color:var(--fade);margin-bottom:.25em}
+#goal .g{font-weight:bold;color:var(--red);font-size:1.12em;line-height:1.2}
+#goal .who{margin-top:.35em;font-size:.85em}
+#clock{position:absolute;right:2%;top:17.5%;text-align:center;font-size:calc(var(--u)*1.05);background:#fbf6ea;border:.12em solid var(--ink);padding:.4em .8em;transform:rotate(1.5deg);box-shadow:.25em .3em 0 rgba(29,26,23,.85)}
+#clock .t{font-size:2em;font-weight:bold;line-height:1}
+#clock .l{font-size:.75em;color:var(--fade)}
+#btns{position:absolute;right:2%;bottom:3%;display:flex;gap:.6em;pointer-events:auto}
+.btn{font-family:inherit;font-size:calc(var(--u)*1.1);font-weight:bold;background:#fbf6ea;border:.13em solid var(--ink);padding:.45em .9em;cursor:pointer;box-shadow:.18em .22em 0 var(--ink);color:var(--ink);transition:transform .08s}
+.btn:active{transform:translate(.12em,.15em);box-shadow:.06em .07em 0 var(--ink)}
+.btn.red{background:var(--red);color:#fff7ea}
+.btn small{font-weight:normal;opacity:.6;font-size:.7em;margin-left:.3em}
+#who{position:absolute;left:2%;bottom:10.5%;max-width:62%;display:flex;flex-wrap:wrap;align-items:center;gap:.4em;pointer-events:auto;font-size:calc(var(--u)*1)}
+#who .wl{font-size:.72em;letter-spacing:.2em;color:var(--fade);background:var(--paper);padding:.2em .4em}
+#who .pb{font-family:inherit;font-size:.95em;background:#fbf6ea;border:.12em solid var(--ink);padding:.3em .65em;cursor:pointer;box-shadow:.14em .18em 0 var(--ink);color:var(--ink)}
+#who .pb i{font-style:normal;font-weight:bold;color:var(--red);margin-right:.3em}
+#who .pb:hover{background:#fff;transform:translateY(-.1em)}#who .pb.tg{background:var(--red);color:#fff7ea}#who .pb.tg i{color:#fff7ea}
+#who .pb:active{transform:translate(.1em,.12em);box-shadow:.05em .06em 0 var(--ink)}#who.busy .pb{opacity:.45;pointer-events:none}
+#tip{position:absolute;left:2%;bottom:3%;width:46%;font-size:calc(var(--u)*.95);font-style:italic;color:#4a4238;line-height:1.3}
+#card{position:absolute;display:none;width:24%;background:#fbf6ea;border:.12em solid var(--ink);padding:.6em .8em;font-size:calc(var(--u)*.95);box-shadow:.25em .3em 0 rgba(29,26,23,.85);pointer-events:none;z-index:4}
+#card .n{font-weight:bold;font-size:1.15em}#card .j{color:var(--fade);font-style:italic;font-size:.85em}
+#card .h{margin-top:.4em;padding-top:.35em;border-top:.06em dashed var(--fade)}#card .h i{font-style:normal;font-weight:bold;color:var(--red);margin-right:.3em}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(243,234,214,.94);z-index:6;pointer-events:auto}
+.ov.on{display:flex}
+#title .mast{font-size:calc(var(--u)*5);font-weight:900;letter-spacing:.04em;line-height:.95;text-align:center;border-top:.08em double var(--ink);border-bottom:.04em solid var(--ink);padding:.1em .3em}
+#title .mast span{color:var(--red)}
+#title .sub{text-align:center;font-style:italic;font-size:calc(var(--u)*1.1);margin:.4em 0 .9em;color:#4a4238}
+#levels{display:flex;flex-direction:column;gap:.45em;width:92%}
+.chap{display:grid;grid-template-columns:13em repeat(5,1fr);gap:.45em}
+.chap .cn{font-size:calc(var(--u)*.95);line-height:1.15;padding:.3em .2em}.chap .cn b{display:block;font-size:1.1em}.chap .cn i{color:#6a6052;font-size:.8em}
+.chap.lockc{opacity:.45}
+#freeb{margin-top:.6em}
+.lv{background:#fbf6ea;border:.13em solid var(--ink);padding:.35em .5em;cursor:pointer;box-shadow:.16em .2em 0 var(--ink);font-size:calc(var(--u)*.92);min-height:3.4em;position:relative;transition:transform .1s}
+.lv:hover{transform:rotate(-1deg) translateY(-.2em)}
+.lv b{display:block;font-size:1em;margin:.1em 0 0;padding-right:2.6em}.lv .no{font-size:.75em;color:var(--fade)}.lv p{margin:0;font-size:.82em;color:#4a4238;line-height:1.25}
+.lv .st{position:absolute;right:.5em;top:.35em;color:var(--red);letter-spacing:.1em}
+.lv.lock{opacity:.4;cursor:default}
+.lv.sel{outline:.18em dashed var(--red);outline-offset:.2em}
+#intro .box,#paper .box{background:#fbf6ea;border:.15em solid var(--ink);box-shadow:.4em .5em 0 var(--ink);padding:1.1em 1.8em;max-width:70%;font-size:calc(var(--u)*1.25);text-align:center}
+#intro h2{margin:.1em 0 .5em;font-size:1.6em}#iCh{font-size:.7em;letter-spacing:.3em;color:var(--fade);text-transform:uppercase}#iH{font-size:.75em;font-style:italic;color:#5a5146;margin-bottom:.8em}
+#iN{display:flex;gap:1em;justify-content:center;margin:.7em 0;flex-wrap:wrap}#iN .nc{display:flex;align-items:center;gap:.5em;text-align:left;border:.1em dashed var(--fade);padding:.3em .7em .3em .3em;max-width:24em;font-size:.82em;background:var(--paper)}#iN canvas{width:4.2em;height:5.4em}#iN .nc b{display:block}#iN .nc em{color:var(--red);font-style:normal;font-weight:bold}#intro .goalbig{color:var(--red);font-weight:bold;font-size:1.25em;margin:.6em 0}
+#paper .box{max-width:none;padding:1em;background:none;border:none;box-shadow:none;display:flex;flex-direction:column;align-items:center}
+#pcv{width:calc(var(--u)*60);height:calc(var(--u)*39.13);box-shadow:.4em .5em 0 rgba(29,26,23,.9);transform:rotate(-1.5deg);background:#f6efdd}
+#paper .row{margin-top:1.2em;display:flex;gap:.7em;flex-wrap:wrap;justify-content:center}
+#toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-2deg);background:var(--red);color:#fff7ea;font-weight:bold;font-size:calc(var(--u)*1.4);padding:.4em 1em;display:none;z-index:9;box-shadow:.2em .25em 0 var(--ink)}
+#mute{position:absolute;left:1%;top:.6%;font-size:calc(var(--u)*.9);background:var(--paper);padding:0 .3em;cursor:pointer;pointer-events:auto;z-index:8;opacity:.6}
+</style></head><body>
+<div id="stage">
+ <canvas id="cv"></canvas>
+ <div id="hud">
+  <div id="head"><span class="lbl">THE RUMOUR, AS IT STANDS</span><span id="sent"></span></div>
+  <div id="goal"></div>
+  <div id="clock"><div class="l">THE TIME</div><div class="t" id="hr">8am</div><div class="l" id="left"></div></div>
+  <div id="who"></div><div id="tip"></div>
+  <div id="btns"><button class="btn" id="bWait">Wait an hour</button><button class="btn" id="bUndo">Rewind</button><button class="btn" id="bHint">Hint</button><button class="btn" id="bMenu">Menu</button><button class="btn red" id="bPrint" style="display:none">Print it!</button></div>
+ </div>
+ <div id="card"></div><div id="ring"></div><div id="coach"><div class="ct"></div><button class="btn red" id="coachNext">Got it</button></div>
+ <div class="ov on" id="title"><div style="display:flex;flex-direction:column;align-items:center;width:100%">
+  <div class="mast">THE <span>RUMOUR</span></div><div class="sub">You are a piece of gossip. Every mouth you pass through changes you a little. Steer yourself into the right ear.</div>
+  <div id="levels"></div></div></div>
+ <div class="ov" id="intro"><div class="box"><div id="iCh"></div><h2 id="iT"></h2><div id="iB"></div><div id="iN"></div><div class="goalbig" id="iG"></div><div id="iH"></div><button class="btn red" id="iGo">Start gossiping</button></div></div>
+ <div class="ov" id="paper"><div class="box"><canvas id="pcv" width="920" height="600"></canvas><div class="row" id="pRow"></div></div></div>
+ <div id="toast"></div><div id="mute" title="Sound on/off">♪ Sound</div>
+</div>
+<script>
+const MOBILE=false; if(MOBILE) document.body.classList.add("mobile");
+// =====================================================================================
+//  THE RUMOUR - core rules (shared by the game and the level designer)
+// =====================================================================================
+const PEOPLE={mayor:1,priest:1,baker:1,teacher:1,widow:1,postman:1,constable:1,duchess:1,captain:1,butler:1,vicar:1};
+const OWNWORD={mayor:"mayor's",priest:"priest's",baker:"baker's",widow:"widow's",duchess:"duchess's",captain:"captain's",teacher:"teacher's",butler:"butler's",church:'church',school:'school'};
+const PLURAL={goat:'goats',coat:'coats',boat:'boats',cake:'cakes',snake:'snakes',steak:'steaks',pie:'pies',spy:'spies',goose:'geese',moose:'moose',cat:'cats',hat:'hats',bat:'bats',
+  marrow:'marrows',arrow:'arrows',sparrow:'sparrows',donkey:'donkeys',monkey:'monkeys',jam:'jams',ham:'hams',lamb:'lambs',llama:'llamas',pyjama:'pyjamas',sock:'socks',clock:'clocks',rock:'rocks',
+  ghost:'ghosts',toast:'toasts',host:'hosts',skull:'skulls',gull:'gulls',bull:'bulls',wig:'wigs',pig:'pigs',fig:'figs',trophy:'trophies',
+  mayor:'mayors',priest:'priests',baker:'bakers',teacher:'teachers',widow:'widows',postman:'postmen',constable:'constables',duchess:'duchesses',captain:'captains',butler:'butlers',vicar:'vicars'};
+// what the hard-of-hearing think they heard
+const RHYME={cake:'snake',snake:'steak',steak:'cake',goat:'coat',coat:'boat',boat:'goat',pie:'spy',spy:'pie',cat:'hat',hat:'bat',bat:'cat',wig:'pig',pig:'fig',fig:'wig',goose:'moose',moose:'goose',
+  marrow:'arrow',arrow:'sparrow',sparrow:'marrow',donkey:'monkey',monkey:'donkey',jam:'ham',ham:'lamb',lamb:'jam',llama:'pyjama',pyjama:'llama',sock:'clock',clock:'rock',rock:'sock',
+  ghost:'toast',toast:'host',host:'ghost',skull:'gull',gull:'bull',bull:'skull'};
+const VERBS={eat:['sniffed','licked','ate','devoured','inhaled'],love:['waved at','winked at','is dating','is secretly engaged to','eloped with'],fight:['poked','slapped','headbutted','karate-chopped','declared war on']};
+const VPLUR={'is dating':'are dating','is secretly engaged to':'are secretly engaged to'};
+const QTY=[1,3,12,99]; const QWORD={3:'three',12:'a dozen'};
+const TAGSETS={village:['','and it was no accident','and the police are involved','at a FUNERAL'],
+  fete:['','in the cake tent','during the brass band','in front of the DUCHESS'],
+  post:['','by first-class post','in a love letter','in a love letter, IN CODE'],
+  ghost:['','at midnight','in the graveyard','while possessed by a DEMON'],
+  press:['','on live radio','in front of the whole town','and it\'s ALL ON VIDEO']};
+let TAGS=TAGSETS.village; function setTags(k){ TAGS=TAGSETS[k]||TAGSETS.village; }
+const isPerson=n=>!!PEOPLE[n];
+
+function np(x,subj){ // a noun phrase
+  const n=x.n, pl=PLURAL[n]||n+'s';
+  if(isPerson(n)&&!x.own) return x.q>1?(x.q===99?'every '+n+' in town':QWORD[x.q]+' '+pl):'the '+n;
+  if(x.q===99) return 'every '+(x.own&&!OWNWORD[x.own].endsWith("'s")?OWNWORD[x.own]+' ':'')+n+' in town'+(x.own&&OWNWORD[x.own].endsWith("'s")?' (and the '+OWNWORD[x.own]+')':'');
+  if(x.q>1) return x.own?(OWNWORD[x.own].endsWith("'s")?QWORD[x.q]+' of the '+OWNWORD[x.own]+' '+pl:QWORD[x.q]+' '+OWNWORD[x.own]+' '+pl):QWORD[x.q]+' '+pl;
+  if(x.own) return 'the '+OWNWORD[x.own]+' '+n;
+  return subj?'the '+n:(/^[aeiou]/.test(n)?'an ':'a ')+n; }
+function words(S){ // the sentence as [word, slot] pairs so the game can highlight what changed
+  const out=[]; const add=(t,slot)=>t.split(' ').forEach(w=>out.push([w,slot]));
+  add(np(S.s,true),'s'); let v=VERBS[S.v.c][S.v.i]; if(S.s.q>1&&VPLUR[v]) v=VPLUR[v]; add(v,'v'); add(np(S.o,false),'o'); if(S.t) add('— '+TAGS[S.t],'t');
+  out[0][0]=out[0][0][0].toUpperCase()+out[0][0].slice(1); return out; }
+function text(S){ return words(S).map(w=>w[0]).join(' ')+'.'; }
+function key(S){ return [S.s.own,S.s.n,S.s.q,S.v.c,S.v.i,S.o.own,S.o.n,S.o.q,S.t].join('|'); }
+const clone=S=>JSON.parse(JSON.stringify(S));
+const up=q=>QTY[Math.min(QTY.length-1,QTY.indexOf(q)+1)], down=q=>QTY[Math.max(0,QTY.indexOf(q)-1)];
+
+// ---------------------------------------------------------------- habits: what each gossip does to a rumour
+const HABITS={
+  BIG:{icon:'＋',name:'Exaggerates',desc:'Makes the verb one step bigger. One thing becomes three, three become a dozen, a dozen become every one in town. (People don\'t multiply.)',
+    f(S){ S.v.i=Math.min(4,S.v.i+1); if(!isPerson(S.o.n)||S.o.own) S.o.q=up(S.o.q); }},
+  SOFT:{icon:'~',name:'Softens',desc:'Makes the verb one step gentler, and calms the drama at the end down one step.',f(S){ S.v.i=Math.max(0,S.v.i-1); S.t=Math.max(0,S.t-1); }},
+  MUMBLE:{icon:'?',name:'Forgets the first bit',desc:'Forgets whose it was. "The mayor\'s goat" becomes just "the mayor". If the doer belongs to nobody, he forgets whose the THING was instead.',
+    f(S){ if(S.s.own&&isPerson(S.s.own)) S.s={own:null,n:S.s.own,q:1}; else if(S.s.own) S.s.own=null; else if(S.o.own) S.o.own=null; }},
+  MISHEAR:{icon:'♪',name:'Mishears the end',desc:'Hears the THING at the end as something that rhymes: cake→snake→steak, goat→coat→boat, marrow→arrow→sparrow... always round in the same circle.',f(S){ if(RHYME[S.o.n]) S.o.n=RHYME[S.o.n]; }},
+  DRAMA:{icon:'!',name:'Adds drama',desc:'Adds something dark at the end. Then something darker. Then the darkest thing possible.',f(S){ S.t=Math.min(3,S.t+1); }},
+  CORRECT:{icon:'✓',name:'Corrects you',desc:'Insists on THE TRUTH. Puts the rumour back to what really happened. Infuriating. Occasionally useful.',f(S,L){ Object.assign(S,clone(L.truth||L.start)); }},
+  ROMANCE:{icon:'♥',name:'Makes it romantic',desc:'Eating becomes romance, romance becomes eating. Same strength. (Leaves fighting alone.)',f(S){ if(S.v.c==='eat') S.v.c='love'; else if(S.v.c==='love') S.v.c='eat'; }},
+  SWAP:{icon:'⇄',name:'Gets it backwards',desc:'Swaps who did it with who it was done to.',f(S){ const a=S.s; S.s=S.o; S.o=a; }},
+  BLAME:{icon:'☝',name:'Blames the mayor',desc:'Whatever happened, it was the MAYOR\'s fault. The doer becomes the mayor\'s. A person doing it becomes the mayor himself.',f(S){ if(isPerson(S.s.n)&&!S.s.own) S.s.n='mayor'; else S.s.own='mayor'; }},
+  DOUBLE:{icon:'×',name:'Sees triple',desc:'Two of them, telling it at once, so the DOER multiplies: one becomes three, three a dozen, a dozen everyone in town.',f(S){ S.s.q=up(S.s.q); }},
+  FEUD:{icon:'⚔',name:'Turns love into war',desc:'Romance becomes fighting and fighting becomes romance. Same strength. (Leaves eating alone.)',f(S){ if(S.v.c==='love') S.v.c='fight'; else if(S.v.c==='fight') S.v.c='love'; }},
+  ECHO:{icon:'≡',name:'Repeats it perfectly',desc:'A parrot. Repeats every word exactly. Flies all over town.',f(){}},
+  EAR:{icon:'♫',name:'Mishears the start',desc:'Hears the DOER as something that rhymes, using the same circles as Little Pip: ghost→toast→host, goat→coat→boat...',f(S){ if(RHYME[S.s.n]) S.s.n=RHYME[S.s.n]; }},
+  SHOUT:{icon:'‼',name:'SHOUTS IT',desc:'Everything at full volume. The verb jumps straight to the most extreme it can be.',f(S){ S.v.i=4; }},
+  SHH:{icon:'…',name:'Shushes it',desc:'Whispers it so quietly the verb drops to the gentlest it can be.',f(S){ S.v.i=0; }},
+  SHRINK:{icon:'÷',name:'Rounds down',desc:'An accountant. Counts the THINGS again, properly: every one in town→a dozen→three→one.',f(S){ if(!isPerson(S.o.n)||S.o.own) S.o.q=down(S.o.q); }},
+  TARGET:{icon:'◎',name:'The one you want',desc:'This is who must hear it. Exactly right, or not at all.',f(){}},
+};
+// ---------------------------------------------------------------- the villagers
+const CAST={
+  crumb:{name:'Mrs. Crumb',job:'the baker',habit:'BIG',home:'bakery',voice:{p:250,sp:1.15,f:1.1},gasp:['Oh my CRUMBS!','In THIS economy?!','Wait till the WI hears this!','Bigger than my bloomers, this is.','I need a sit down and a bun.']},
+  tom:{name:'Old Tom',job:'the town drunk',habit:'MUMBLE',home:'pub',voice:{p:95,sp:.75,f:.8},gasp:['*hic* ...shay that again?','I seen it. *hic* I seen everything.','Whosh goat? Doeshn\'t matter.','Same again, landlord.','I\'ve shaid too much.']},
+  dimble:{name:'Father Dimble',job:'the priest',habit:'SOFT',home:'church',voice:{p:120,sp:.9,f:.95},gasp:['Heavens. Let us not exaggerate.','Bless my socks.','I shall pray for everyone involved.','Gossip is a sin. Do go on.','Let\'s all calm down with a hymn.']},
+  pip:{name:'Little Pip',job:'age seven',habit:'MISHEAR',home:'school',voice:{p:420,sp:1.35,f:1.3},gasp:['WHAT?! COOL!!','I\'m telling EVERYONE!','Is that a swear?','Mum! MUM! MUUUM!','I knew grown-ups were weird.']},
+  gloom:{name:'Widow Gloom',job:'professional mourner',habit:'DRAMA',home:'church',voice:{p:180,sp:.7,f:.9},gasp:['I knew it. I ALWAYS knew it.','Nobody is safe.','Darkness. Everywhere.','Fetch my smelling salts.','This is how it begins.']},
+  primm:{name:'Miss Primm',job:'the schoolteacher',habit:'CORRECT',home:'school',voice:{p:230,sp:1.0,f:1.05},gasp:['Let me stop you right there.','FACTS, please.','Detention. For the whole village.','That is NOT what happened.','Citation needed.']},
+  barnaby:{name:'Barnaby',job:'the barber',habit:'ROMANCE',home:'barber',voice:{p:150,sp:1.05,f:1.0},gasp:['Ooh. How ROMANTIC.','Love is in the air. And the clippings.','Say no more. Say MORE.','I\'m welling up.','Someone fetch a violin.']},
+  percy:{name:'Percy',job:'the postman',habit:'SWAP',home:'post',voice:{p:135,sp:1.2,f:1.0},gasp:['Got it. Delivering now.','Return to sender? Sender? Whatever.','Signed, sealed, sort of.','Backwards is a direction.','Wait, which way round was it?']},
+  snide:{name:'Councillor Snide',job:'the mayor\'s rival',habit:'BLAME',home:'square',voice:{p:125,sp:1.1,f:.95},gasp:['TYPICAL mayor!','This is what happens when you vote for HIM.','Vote Snide. Vote sanity.','I\'ve got a dossier on this.','Resign! RESIGN!']},
+  twins:{name:'The Twins',job:'Dot and Dash, age nine',habit:'DOUBLE',home:'school',voice:{p:380,sp:1.4,f:1.25},gasp:['NO WAY! / NO WAY!','We saw it TOO! / We saw it TOO!','Jinx! / Jinx!','There were LOADS of them!','Double jinx! / Double jinx!']},
+  bluster:{name:'Major Bluster',job:'retired, sadly',habit:'FEUD',home:'pub',voice:{p:100,sp:.95,f:.85},gasp:['WAR, I tell you!','In my day we settled this with pistols.','Fetch my sabre!','HARRUMPH!','Love? Sounds like an ambush.']},
+  polly:{name:'Polly',job:'the captain\'s parrot',habit:'ECHO',home:'pub',voice:{p:600,sp:1.6,f:1.5},gasp:['SQUAWK! Say it again!','Pretty Polly! Scandal!','Who\'s a gossip? WHO\'S A GOSSIP?','Pieces of eight! Pieces of GOSSIP!']},
+  grandpa:{name:'Grandpa Ears',job:'age 103',habit:'EAR',home:'church',voice:{p:110,sp:.65,f:.85},gasp:['EH? SPEAK UP!','In my day rumours were in black and white.','A WHAT did WHAT?','Where am I? Never mind. Go on.']},
+  crier:{name:'The Town Crier',job:'professional shouter',habit:'SHOUT',home:'square',voice:{p:140,sp:1.0,f:1.0},gasp:['OYEZ! OYEZ! OYEZ!','HEAR YE! HEAR YE!','I SAID IT ONCE, I\'LL SAY IT LOUDER!','DING DING DING!']},
+  mabel:{name:'Mabel',job:'the librarian',habit:'SHH',home:'post',voice:{p:200,sp:.8,f:1.0},gasp:['Shhhh!','Inside voices, please.','That\'s overdue. The rumour, I mean.','I\'ll have to shelve that.']},
+  penny:{name:'Mr. Pennywhistle',job:'the accountant',habit:'SHRINK',home:'house',voice:{p:130,sp:1.15,f:.95},gasp:['Let me just check the figures.','That doesn\'t add up.','Carry the one...','I\'ve audited worse.']},
+  wife:{name:'Mrs. Mayor',job:'the mayor\'s wife',habit:'TARGET',home:'house',voice:{p:210,sp:.95,f:1.05},gasp:[]},
+  constable:{name:'Constable Plod',job:'the law',habit:'TARGET',home:'post',voice:{p:105,sp:.85,f:.85},gasp:[]},
+  duchess:{name:'The Duchess',job:'of Dunderwick, judging the fête',habit:'TARGET',home:'square',voice:{p:190,sp:.85,f:1.0},gasp:[]},
+  zara:{name:'Madame Zara',job:'psychic (allegedly)',habit:'TARGET',home:'barber',voice:{p:170,sp:.8,f:.95},gasp:[]},
+  editor:{name:'Mr. Inkwell',job:'editor of the Gazette',habit:'TARGET',home:'post',voice:{p:120,sp:1.1,f:.95},gasp:[]},
+};
+const PLACES={bakery:{name:'Bakery'},church:{name:'Church'},pub:{name:'Drowned Duck'},square:{name:'Market Square'},school:{name:'School'},barber:{name:'Barber'},post:{name:'Post Office'},house:{name:'Mayor\'s House'}};
+const HOURS=['8am','9am','10am','11am','noon','1pm','2pm','3pm','4pm','5pm','6pm','7pm','8pm','9pm','10pm','11pm','midnight'];
+const S0=(so,sn,vc,vi,oo,on,t=0,sq=1,oq=1)=>({s:{own:so,n:sn,q:sq},v:{c:vc,i:vi},o:{own:oo,n:on,q:oq},t});
+
+// ---------------------------------------------------------------- moves and the solver
+function placeOf(L,id,h){ const s=L.who[id]; return s?s[Math.min(h,s.length-1)]:null; }
+function reach(L,carrier,h){ const pl=placeOf(L,carrier,h); return Object.keys(L.who).filter(id=>id!==carrier&&placeOf(L,id,h)===pl); }
+function retell(L,id,S){ const n=clone(S); HABITS[CAST[id].habit].f(n,L); return n; }
+// fewest jumps (waiting is free): a forward sweep hour by hour
+function par(L,want){ const gk=key(L.goal); let cur=new Map([[L.first+'#'+key(L.start),{c:L.first,S:L.start,d:0,p:[]}]]); let best=null; const ids=Object.keys(L.who);
+  for(let h=0;h<L.hours;h++){ const nxt=new Map(); const put=(c,S,d,p)=>{ const k=c+'#'+key(S), o=nxt.get(k); if(!o||o.d>d) nxt.set(k,{c,S,d,p}); };
+    // who is where this hour
+    const at={}; for(const id of ids){ const pl=placeOf(L,id,h); (at[pl]=at[pl]||[]).push(id); }
+    for(const x of cur.values()){ if(best&&x.d+1>=best.d) { put(x.c,x.S,x.d,x.p); continue; } put(x.c,x.S,x.d,x.p);
+      for(const id of at[placeOf(L,x.c,h)]){ if(id===x.c) continue; const step=want?x.p.concat([[id,h]]):x.p;
+        if(id===L.target){ if(key(x.S)===gk&&(!best||x.d+1<best.d)) best={d:x.d+1,p:step}; continue; } put(id,retell(L,id,x.S),x.d+1,step); } }
+    cur=nxt; }
+  return want?best:(best?best.d:Infinity); }
+function solution(L){ const b=par(L,1); return b&&b.p; }
+// a state "can still win" check, used for the "this rumour is doomed" warning
+function canWin(L,c,h,S){ const seen=new Set(); const st=[[c,h,S]]; const gk=key(L.goal);
+  while(st.length){ const [c1,h1,S1]=st.pop(); if(h1>=L.hours) continue; const k=c1+'@'+h1+'@'+key(S1); if(seen.has(k)) continue; seen.add(k);
+    st.push([c1,h1+1,S1]); for(const id of reach(L,c1,h1)){ if(id===L.target){ if(key(S1)===gk) return true; continue; } st.push([id,h1+1,retell(L,id,S1)]); } }
+  return false; }
+if(typeof module!=='undefined') module.exports={CAST,HABITS,PLACES,HOURS,TAGSETS,setTags,text,words,reach,retell,placeOf,key,clone,par,solution,canWin,S0,RHYME,isPerson};
+
+const CHAPTERS=[{"name":"The Mayor's Goat","tags":"village","blurb":"Where it all began. A goat. A cake. A wife."},{"name":"The Village Fête","tags":"fete","blurb":"The Duchess is judging the marrows. Give her something to judge."},{"name":"Love Is in the Post","tags":"post","blurb":"Valentine's week. The postman is confused. The councillor is furious."},{"name":"The Haunting","tags":"ghost","blurb":"Something is haunting Pinecrest. Probably toast."},{"name":"Stop the Presses","tags":"press","blurb":"One rumour to rule the front page."}];
+let LEVELS=[{"id":"goat","ch":0,"title":"The Goat","intro":"Mrs. Crumb saw the mayor's goat eat a cake. It is the most exciting thing that has ever happened in Pinecrest. Mrs. Mayor must hear about her husband. Well. Sort of her husband.","tip":"Old Tom forgets the first bit of everything. Click him to pass him the rumour. Then press Wait until he bumps into Mrs. Mayor, and click her.","start":{"s":{"own":"mayor","n":"goat","q":1},"v":{"c":"eat","i":2},"o":{"own":null,"n":"cake","q":1},"t":0},"truth":null,"goal":{"s":{"own":null,"n":"mayor","q":1},"v":{"c":"eat","i":2},"o":{"own":null,"n":"cake","q":1},"t":0},"target":"wife","first":"crumb","hours":6,"who":{"crumb":["bakery","bakery","bakery","square","bakery","bakery","bakery"],"tom":["pub","pub","pub","square","pub","bakery","pub"],"wife":["house","house","house","house","house","bakery","house"]},"par":2,"hint":{"preview":1,"path":1,"n":9},"newc":[],"tags":"village","fakeFirst":false},{"id":"cakes","ch":0,"title":"Three Cakes","intro":"Mrs. Mayor has been suspicious about her husband's waistline for months. Give her proof. Mrs. Crumb the baker exaggerates EVERYTHING.","tip":null,"start":{"s":{"own":"mayor","n":"goat","q":1},"v":{"c":"eat","i":2},"o":{"own":null,"n":"cake","q":1},"t":0},"truth":null,"goal":{"s":{"own":null,"n":"mayor","q":1},"v":{"c":"eat","i":3},"o":{"own":null,"n":"cake","q":3},"t":0},"target":"wife","first":"crumb","hours":8,"who":{"crumb":["square","pub","bakery","bakery","bakery","pub","post","house","bakery"],"tom":["pub","pub","pub","pub","pub","pub","pub","house","pub"],"wife":["square","square","house","house","house","house","square","house","square"]},"par":3,"hint":{"preview":1,"path":1,"n":9},"newc":["crumb"],"tags":"village","fakeFirst":false},{"id":"snakes","ch":0,"title":"The Snake Diet","intro":"Little Pip is seven and mishears everything. Cake becomes snake. Snake becomes steak. Steak becomes cake. Round and round forever.","tip":"Point at someone to see how they'd retell it. You can pass the rumour BACK to someone who already had it. Order matters!","start":{"s":{"own":"mayor","n":"goat","q":1},"v":{"c":"eat","i":2},"o":{"own":null,"n":"cake","q":1},"t":0},"truth":null,"goal":{"s":{"own":null,"n":"mayor","q":1},"v":{"c":"eat","i":4},"o":{"own":null,"n":"snake","q":12},"t":0},"target":"wife","first":"tom","hours":10,"who":{"crumb":["bakery","church","church","bakery","square","square","square","bakery","school","bakery","bakery"],"tom":["pub","pub","pub","pub","square","pub","square","bakery","pub","pub","pub"],"pip":["school","school","school","pub","square","square","school","school","school","house","school"],"wife":["house","house","house","house","square","house","square","house","house","house","square"]},"par":5,"hint":{"preview":1,"n":9},"newc":["pip"],"tags":"village","fakeFirst":false},{"id":"licked","ch":0,"title":"Bless Me, Father","intro":"Father Dimble calms everything down. Even crimes. Constable Plod is bored and needs a case. Give him the gentlest scandal ever reported.","tip":null,"start":{"s":{"own":"mayor","n":"goat","q":1},"v":{"c":"eat","i":3},"o":{"own":null,"n":"cake","q":1},"t":2},"truth":null,"goal":{"s":{"own":null,"n":"mayor","q":1},"v":{"c":"eat","i":1},"o":{"own":null,"n":"snake","q":1},"t":0},"target":"constable","first":"crumb","hours":10,"who":{"dimble":["square","church","church","square","pub","church","square","church","church","church","barber"],"tom":["pub","church","pub","pub","pub","pub","pub","pub","pub","pub","pub"],"pip":["square","school","pub","school","square","square","square","school","school","post","school"],"crumb":["square","bakery","school","bakery","bakery","bakery","bakery","bakery","school","bakery","bakery"],"constable":["square","square","post","post","post","post","square","square","post","post","post"]},"par":5,"hint":{"preview":1,"n":9},"newc":["dimble"],"tags":"village","fakeFirst":false},{"id":"ch1end","ch":0,"title":"The Goat Strikes Back","intro":"The baker's goat sniffed a steak. Nobody knows why the baker has a goat. Turn it into the biggest food scandal in Pinecrest history.","tip":null,"start":{"s":{"own":"baker","n":"goat","q":1},"v":{"c":"eat","i":0},"o":{"own":null,"n":"steak","q":1},"t":0},"truth":null,"goal":{"s":{"own":null,"n":"baker","q":1},"v":{"c":"eat","i":4},"o":{"own":null,"n":"snake","q":99},"t":0},"target":"wife","first":"tom","hours":12,"who":{"crumb":["bakery","bakery","pub","pub","square","square","square","square","square","school","school","bakery","bakery"],"tom":["square","bakery","pub","pub","square","pub","pub","pub","pub","pub","pub","pub","pub"],"pip":["school","school","school","school","square","bakery","square","school","church","school","school","school","school"],"dimble":["church","church","church","church","church","church","church","church","square","square","square","church","church"],"wife":["house","house","house","house","house","house","house","square","house","house","house","bakery","barber"]},"par":8,"hint":{"preview":1,"n":2},"newc":[],"tags":"village","fakeFirst":false},{"id":"marrow","ch":1,"title":"Prize Marrow","intro":"The Duchess of Dunderwick has come to judge the prize marrows. The priest's donkey got to them first. Widow Gloom makes everything darker. Much darker.","tip":null,"start":{"s":{"own":"priest","n":"donkey","q":1},"v":{"c":"eat","i":1},"o":{"own":null,"n":"marrow","q":1},"t":0},"truth":null,"goal":{"s":{"own":"priest","n":"donkey","q":1},"v":{"c":"eat","i":2},"o":{"own":null,"n":"sparrow","q":3},"t":3},"target":"duchess","first":"tom","hours":12,"who":{"gloom":["pub","church","square","square","school","square","church","church","church","square","school","church","post"],"pip":["school","school","school","school","school","square","school","school","church","square","school","school","school"],"crumb":["bakery","bakery","bakery","bakery","bakery","bakery","bakery","bakery","bakery","bakery","school","bakery","bakery"],"tom":["pub","pub","pub","pub","square","pub","pub","pub","pub","pub","pub","pub","square"],"duchess":["square","square","square","square","barber","barber","square","square","square","square","church","bakery","square"]},"par":7,"hint":{"preview":1,"n":9},"newc":["gloom"],"tags":"fete","fakeFirst":false},{"id":"engaged","ch":1,"title":"A Marrow-ge Proposal","intro":"Barnaby the barber is an incurable romantic. Eating becomes romance. Romance becomes eating. Do not ask him about his ex-wife.","tip":null,"start":{"s":{"own":"mayor","n":"donkey","q":1},"v":{"c":"eat","i":1},"o":{"own":null,"n":"marrow","q":1},"t":0},"truth":null,"goal":{"s":{"own":null,"n":"mayor","q":1},"v":{"c":"love","i":3},"o":{"own":null,"n":"marrow","q":12},"t":1},"target":"duchess","first":"dimble","hours":12,"who":{"barnaby":["square","barber","barber","barber","bakery","pub","pub","barber","barber","bakery","bakery","square","square"],"crumb":["post","post","square","square","bakery","church","bakery","bakery","bakery","bakery","square","bakery","bakery"],"tom":["pub","pub","pub","pub","square","church","church","bakery","post","post","pub","pub","square"],"gloom":["church","church","church","church","church","church","church","church","church","church","square","church","church"],"dimble":["square","church","barber","church","post","post","post","post","church","church","square","church","church"],"pip":["school","school","school","house","house","pub","pub","school","school","school","school","post","post"],"duchess":["square","square","square","church","church","square","square","square","square","square","square","church","square"]},"par":6,"hint":{"preview":1,"n":2},"newc":["barnaby"],"tags":"fete","fakeFirst":false},{"id":"primm","ch":1,"title":"Detention","intro":"By the time the rumour reached you, it was a MESS. The truth? The priest's monkey winked at a jam. Miss Primm always puts a rumour back to the truth. Sometimes that's exactly what you need.","tip":null,"start":{"s":{"own":null,"n":"priest","q":12},"v":{"c":"love","i":4},"o":{"own":null,"n":"ham","q":1},"t":2},"truth":{"s":{"own":"priest","n":"monkey","q":1},"v":{"c":"love","i":1},"o":{"own":null,"n":"jam","q":1},"t":0},"goal":{"s":{"own":"priest","n":"monkey","q":1},"v":{"c":"love","i":2},"o":{"own":null,"n":"lamb","q":3},"t":0},"target":"duchess","first":"gloom","hours":12,"who":{"primm":["school","school","church","square","pub","barber","school","school","house","house","school","school","school"],"crumb":["bakery","bakery","bakery","bakery","barber","barber","bakery","square","bakery","square","pub","pub","square"],"gloom":["square","post","church","church","church","church","church","church","church","church","square","church","church"],"pip":["school","school","school","school","pub","school","square","square","school","square","school","house","square"],"barnaby":["barber","barber","barber","barber","barber","barber","barber","square","square","barber","post","barber","barber"],"tom":["square","square","pub","pub","pub","school","school","pub","pub","pub","bakery","pub","pub"],"duchess":["square","square","square","square","square","square","square","square","square","square","square","house","square"]},"par":5,"hint":{"preview":1,"n":2},"newc":["primm"],"tags":"fete","fakeFirst":false},{"id":"lamb","ch":1,"title":"Lamb Chop","intro":"The Duchess's own donkey ate a jam. She must never find out. Unless it's much, MUCH funnier.","tip":null,"start":{"s":{"own":"duchess","n":"donkey","q":1},"v":{"c":"eat","i":2},"o":{"own":null,"n":"jam","q":1},"t":0},"truth":null,"goal":{"s":{"own":null,"n":"duchess","q":1},"v":{"c":"love","i":3},"o":{"own":null,"n":"lamb","q":3},"t":2},"target":"duchess","first":"barnaby","hours":13,"who":{"pip":["barber","school","school","square","church","school","square","square","post","post","school","school","square","square"],"tom":["pub","school","pub","square","school","pub","pub","pub","pub","pub","square","square","square","square"],"gloom":["church","church","church","church","church","church","square","square","church","square","church","church","church","church"],"barnaby":["barber","church","church","bakery","barber","barber","square","square","barber","square","barber","church","church","barber"],"crumb":["bakery","bakery","square","square","bakery","bakery","square","bakery","square","barber","church","square","square","bakery"],"dimble":["church","church","church","church","church","pub","pub","post","church","church","church","church","church","bakery"],"primm":["square","square","square","square","square","square","house","bakery","bakery","school","square","square","school","school"],"duchess":["square","square","square","post","post","square","square","square","square","square","square","square","square","square"]},"par":8,"hint":{"preview":1,"n":1},"newc":[],"tags":"fete","fakeFirst":false},{"id":"ch2end","ch":1,"title":"Best in Show","intro":"The mayor's monkey sniffed an arrow at the archery stall. By sunset, the Duchess will award this rumour BEST IN SHOW.","tip":null,"start":{"s":{"own":"mayor","n":"monkey","q":1},"v":{"c":"eat","i":0},"o":{"own":null,"n":"arrow","q":1},"t":0},"truth":null,"goal":{"s":{"own":"mayor","n":"monkey","q":1},"v":{"c":"love","i":4},"o":{"own":null,"n":"sparrow","q":99},"t":3},"target":"duchess","first":"primm","hours":15,"who":{"crumb":["bakery","school","square","bakery","bakery","square","square","square","square","square","bakery","church","bakery","pub","pub","bakery"],"barnaby":["barber","barber","square","bakery","barber","barber","barber","house","barber","barber","barber","barber","barber","barber","barber","barber"],"tom":["pub","pub","school","pub","pub","pub","pub","pub","pub","pub","pub","pub","square","pub","school","school"],"gloom":["church","square","square","square","square","square","square","square","square","square","church","church","church","school","church","church"],"pip":["school","school","school","school","school","square","square","square","bakery","school","school","school","school","school","square","square"],"dimble":["church","church","church","church","church","church","church","square","church","house","church","school","school","church","church","church"],"primm":["square","school","school","school","barber","barber","pub","pub","square","square","barber","school","school","school","school","school"],"duchess":["square","square","bakery","bakery","square","square","square","square","square","square","square","square","square","square","square","square"]},"par":10,"hint":{"preview":1,"n":1},"newc":[],"tags":"fete","fakeFirst":false},{"id":"percy","ch":2,"title":"Return to Sender","intro":"It's Valentine's week. The constable winked at the mayor's llama. Percy the postman always delivers things backwards. Mrs. Mayor is about to get some very strange news about her husband.","tip":null,"start":{"s":{"own":null,"n":"constable","q":1},"v":{"c":"love","i":1},"o":{"own":"mayor","n":"llama","q":1},"t":0},"truth":null,"goal":{"s":{"own":null,"n":"mayor","q":1},"v":{"c":"eat","i":3},"o":{"own":null,"n":"constable","q":1},"t":0},"target":"wife","first":"pip","hours":12,"who":{"percy":["post","post","post","house","post","post","square","square","house","house","square","square","post"],"tom":["pub","post","pub","school","school","square","square","square","pub","pub","pub","pub","pub"],"barnaby":["barber","barber","square","barber","barber","barber","barber","bakery","barber","church","barber","barber","barber"],"crumb":["bakery","square","bakery","bakery","square","square","bakery","bakery","bakery","church","square","post","square"],"pip":["post","bakery","bakery","school","school","school","school","school","school","square","square","school","school"],"dimble":["church","church","church","church","church","church","school","school","church","church","church","church","church"],"wife":["square","square","square","house","house","barber","house","house","house","house","house","post","house"]},"par":6,"hint":{"preview":1,"n":1},"newc":["percy"],"tags":"post","fakeFirst":false},{"id":"twins","ch":2,"title":"Seeing Triple","intro":"The Twins see everything twice, so they tell it three times as big. The mayor is dating the Duchess. Constable Plod needs to hear about a crime WAVE.","tip":null,"start":{"s":{"own":null,"n":"mayor","q":1},"v":{"c":"love","i":2},"o":{"own":null,"n":"duchess","q":1},"t":0},"truth":null,"goal":{"s":{"own":null,"n":"duchess","q":3},"v":{"c":"eat","i":3},"o":{"own":null,"n":"mayor","q":3},"t":0},"target":"constable","first":"percy","hours":13,"who":{"twins":["school","square","bakery","school","school","barber","barber","school","post","barber","school","school","school","school"],"crumb":["post","bakery","bakery","bakery","church","church","bakery","bakery","square","square","bakery","bakery","church","bakery"],"percy":["post","square","square","post","house","post","bakery","square","post","square","square","post","school","school"],"barnaby":["barber","barber","barber","barber","barber","barber","barber","church","church","barber","square","square","square","barber"],"pip":["school","school","school","school","square","square","school","school","school","square","school","school","post","post"],"dimble":["church","church","church","church","house","house","church","church","church","church","church","barber","church","church"],"tom":["pub","pub","school","barber","barber","pub","pub","pub","barber","pub","pub","pub","pub","pub"],"constable":["post","house","house","post","post","post","post","square","square","post","post","post","square","post"]},"par":6,"hint":{"preview":0,"n":1},"newc":["twins"],"tags":"post","fakeFirst":false},{"id":"snide","ch":2,"title":"Vote Snide","intro":"Councillor Snide wants to be mayor. Whatever happened, he says it was the MAYOR's fault. The priest ate a sock. Somehow, that's the mayor's fault too.","tip":null,"start":{"s":{"own":null,"n":"priest","q":1},"v":{"c":"eat","i":2},"o":{"own":null,"n":"sock","q":1},"t":0},"truth":null,"goal":{"s":{"own":"mayor","n":"clock","q":1},"v":{"c":"love","i":3},"o":{"own":null,"n":"priest","q":1},"t":2},"target":"constable","first":"crumb","hours":13,"who":{"snide":["square","square","square","square","square","square","square","post","barber","square","square","church","church","house"],"pip":["square","school","square","bakery","square","barber","barber","school","pub","pub","school","school","school","school"],"tom":["pub","pub","pub","pub","pub","pub","school","bakery","pub","pub","house","square","pub","square"],"percy":["post","post","square","post","square","post","post","square","square","post","square","post","post","square"],"barnaby":["square","barber","barber","square","church","square","barber","bakery","barber","barber","barber","barber","barber","barber"],"gloom":["church","church","church","post","church","church","school","bakery","church","church","square","church","post","square"],"crumb":["square","barber","barber","bakery","square","square","bakery","bakery","bakery","bakery","square","church","bakery","bakery"],"primm":["square","school","school","school","square","square","school","school","house","house","school","school","school","square"],"constable":["post","school","post","house","house","post","square","square","post","square","post","pub","post","square"]},"par":8,"hint":{"preview":1,"n":1},"newc":["snide"],"tags":"post","fakeFirst":false},{"id":"ch3end","ch":2,"title":"Pyjama Drama","intro":"The postman licked the widow's pyjama. Nobody wants to know how. Constable Plod must receive the strangest love letter in the history of the Royal Mail.","tip":null,"start":{"s":{"own":null,"n":"postman","q":1},"v":{"c":"eat","i":1},"o":{"own":"widow","n":"pyjama","q":1},"t":0},"truth":null,"goal":{"s":{"own":"widow","n":"pyjama","q":12},"v":{"c":"eat","i":2},"o":{"own":null,"n":"mayor","q":1},"t":2},"target":"constable","first":"gloom","hours":15,"who":{"percy":["post","pub","square","bakery","post","church","post","post","square","square","post","post","post","square","post","post"],"twins":["school","square","school","school","school","school","school","school","school","church","square","square","church","school","school","school"],"tom":["pub","pub","pub","pub","pub","pub","post","pub","pub","pub","pub","pub","pub","pub","post","square"],"barnaby":["barber","barber","barber","square","square","barber","barber","barber","barber","house","house","barber","barber","post","post","square"],"primm":["square","square","school","school","barber","barber","school","school","school","school","school","school","school","school","school","school"],"snide":["square","church","square","square","pub","pub","square","church","church","square","square","school","church","square","square","square"],"crumb":["barber","school","square","bakery","post","post","bakery","bakery","bakery","bakery","school","bakery","bakery","square","square","bakery"],"pip":["post","post","school","church","school","school","school","school","school","school","square","school","school","school","school","school"],"gloom":["church","church","church","church","church","church","church","post","post","church","church","church","church","square","church","church"],"dimble":["church","church","church","church","church","church","church","church","church","church","school","school","church","church","post","post"],"constable":["bakery","square","post","post","post","post","post","post","church","square","post","post","post","post","church","post"]},"par":7,"hint":{"preview":0,"n":0},"newc":[],"tags":"post","fakeFirst":false},{"id":"clock","ch":2,"title":"Signed, Sealed, Delivered","intro":"The captain's llama licked a rock. Councillor Snide smells an opportunity. Mrs. Mayor is about to get the worst Valentine of her life.","tip":null,"start":{"s":{"own":"captain","n":"llama","q":1},"v":{"c":"eat","i":1},"o":{"own":null,"n":"rock","q":1},"t":0},"truth":null,"goal":{"s":{"own":null,"n":"sock","q":3},"v":{"c":"love","i":3},"o":{"own":"mayor","n":"llama","q":12},"t":3},"target":"wife","first":"tom","hours":15,"who":{"snide":["square","square","square","square","square","square","square","square","square","square","square","bakery","bakery","square","square","square"],"pip":["school","school","square","square","barber","barber","house","house","school","school","school","school","square","post","post","school"],"barnaby":["square","square","barber","square","barber","church","barber","barber","pub","barber","barber","barber","pub","pub","barber","barber"],"gloom":["church","house","house","church","church","church","church","square","church","church","church","church","church","pub","church","church"],"percy":["post","pub","pub","post","post","school","church","square","post","post","post","house","house","pub","post","post"],"twins":["school","school","square","church","church","school","square","square","church","school","church","school","school","square","square","square"],"crumb":["bakery","bakery","bakery","bakery","pub","bakery","bakery","square","square","church","church","bakery","church","pub","square","bakery"],"tom":["square","pub","pub","pub","pub","pub","house","pub","pub","pub","square","pub","square","pub","pub","square"],"dimble":["church","church","square","square","school","school","school","church","church","church","church","square","square","church","church","pub"],"wife":["school","school","square","square","house","square","square","house","square","square","square","square","square","house","square","house"]},"par":11,"hint":{"preview":0,"n":1},"newc":[],"tags":"post","fakeFirst":false},{"id":"polly","ch":3,"title":"Pieces of Eight","intro":"A ghost ate a cake in the bakery. Madame Zara, psychic, will pay good money for a scarier story. Polly the parrot repeats everything perfectly — and flies EVERYWHERE.","tip":null,"start":{"s":{"own":null,"n":"ghost","q":1},"v":{"c":"eat","i":2},"o":{"own":null,"n":"cake","q":1},"t":0},"truth":null,"goal":{"s":{"own":null,"n":"ghost","q":1},"v":{"c":"eat","i":4},"o":{"own":null,"n":"snake","q":12},"t":3},"target":"zara","first":"tom","hours":14,"who":{"polly":["pub","pub","square","square","pub","house","house","square","square","square","pub","barber","pub","bakery","square"],"pip":["school","school","post","post","pub","church","school","square","square","school","school","school","school","barber","barber"],"tom":["pub","pub","school","school","barber","square","pub","pub","pub","pub","square","pub","pub","pub","square"],"gloom":["church","church","church","church","pub","church","bakery","square","church","square","church","bakery","bakery","church","square"],"crumb":["pub","house","house","square","square","bakery","bakery","square","church","square","square","square","bakery","bakery","square"],"dimble":["church","church","church","pub","church","church","church","church","square","square","house","house","church","church","church"],"barnaby":["square","square","barber","post","post","house","barber","school","barber","barber","barber","house","house","barber","square"],"zara":["barber","barber","barber","pub","barber","barber","barber","barber","barber","barber","barber","square","square","church","barber"]},"par":8,"hint":{"preview":0,"n":1},"newc":["polly"],"tags":"ghost","fakeFirst":false},{"id":"grandpa","ch":3,"title":"EH? SPEAK UP!","intro":"Grandpa Ears is 103 and mishears the START of everything. A ghost winked at a goat. By midnight, it will be something else entirely.","tip":null,"start":{"s":{"own":null,"n":"ghost","q":1},"v":{"c":"love","i":1},"o":{"own":null,"n":"goat","q":1},"t":0},"truth":null,"goal":{"s":{"own":null,"n":"toast","q":1},"v":{"c":"love","i":3},"o":{"own":null,"n":"boat","q":12},"t":1},"target":"zara","first":"polly","hours":14,"who":{"grandpa":["church","pub","church","church","church","square","square","church","church","school","school","church","church","church","church"],"pip":["school","school","school","church","school","post","school","bakery","school","school","square","square","house","house","school"],"barnaby":["barber","barber","bakery","bakery","post","barber","church","pub","pub","barber","barber","barber","barber","square","square"],"crumb":["bakery","bakery","bakery","bakery","square","post","bakery","bakery","school","barber","barber","bakery","barber","barber","barber"],"percy":["post","post","square","post","post","post","post","post","post","post","post","pub","pub","square","square"],"gloom":["church","square","church","church","church","church","school","school","church","square","square","square","barber","barber","church"],"polly":["pub","pub","pub","pub","pub","square","square","square","square","pub","pub","square","pub","post","post"],"tom":["pub","pub","pub","pub","square","square","square","square","pub","pub","pub","house","church","church","pub"],"zara":["barber","barber","square","square","square","square","bakery","bakery","barber","barber","barber","square","church","barber","square"]},"par":7,"hint":{"preview":0,"n":1},"newc":["grandpa"],"tags":"ghost","fakeFirst":false},{"id":"bluster","ch":3,"title":"Pistols at Dawn","intro":"Major Bluster thinks all romance is a declaration of war. The priest's skull (it's a long story) is dating the mayor. Madame Zara senses a disturbance.","tip":null,"start":{"s":{"own":"priest","n":"skull","q":1},"v":{"c":"love","i":2},"o":{"own":null,"n":"mayor","q":1},"t":0},"truth":null,"goal":{"s":{"own":null,"n":"mayor","q":1},"v":{"c":"fight","i":4},"o":{"own":"priest","n":"gull","q":1},"t":2},"target":"zara","first":"dimble","hours":14,"who":{"bluster":["pub","pub","pub","pub","pub","pub","bakery","bakery","bakery","pub","pub","pub","pub","pub","pub"],"crumb":["bakery","barber","barber","square","square","bakery","bakery","square","church","school","bakery","bakery","post","post","bakery"],"grandpa":["church","bakery","church","church","church","church","square","square","church","church","church","church","square","church","church"],"pip":["school","church","church","barber","barber","school","school","square","house","school","school","school","school","school","school"],"percy":["post","square","square","post","square","square","square","post","house","church","post","post","post","post","post"],"gloom":["church","square","church","square","barber","church","school","school","square","school","post","post","bakery","church","church"],"dimble":["pub","pub","church","church","square","pub","barber","barber","church","barber","barber","square","square","church","church"],"polly":["pub","barber","pub","pub","barber","pub","square","church","church","house","house","square","pub","pub","church"],"barnaby":["barber","barber","barber","barber","barber","barber","post","post","post","barber","bakery","bakery","barber","house","house"],"zara":["square","square","barber","barber","barber","house","barber","barber","barber","barber","barber","barber","barber","church","house"]},"par":8,"hint":{"preview":0,"n":1},"newc":["bluster"],"tags":"ghost","fakeFirst":false},{"id":"ch4end","ch":3,"title":"Midnight","intro":"The truth: the mayor's toast slapped a bull. What you heard: three hosts eloped with a skull while possessed by a demon. Somewhere between those two is a front page.","tip":null,"start":{"s":{"own":null,"n":"host","q":3},"v":{"c":"love","i":4},"o":{"own":null,"n":"skull","q":1},"t":3},"truth":{"s":{"own":"mayor","n":"toast","q":1},"v":{"c":"fight","i":1},"o":{"own":null,"n":"bull","q":1},"t":0},"goal":{"s":{"own":null,"n":"mayor","q":3},"v":{"c":"fight","i":3},"o":{"own":null,"n":"skull","q":12},"t":2},"target":"zara","first":"tom","hours":16,"who":{"primm":["school","school","church","square","school","school","school","square","school","school","post","school","school","square","square","square","school"],"grandpa":["school","post","post","church","church","pub","school","church","pub","church","church","square","church","pub","pub","church","church"],"tom":["pub","pub","church","square","church","pub","pub","pub","pub","pub","pub","pub","barber","pub","pub","pub","square"],"pip":["school","school","school","square","church","school","school","school","school","square","square","school","square","square","school","house","house"],"bluster":["pub","pub","pub","pub","pub","pub","pub","pub","pub","pub","square","square","square","square","square","pub","pub"],"barnaby":["barber","post","barber","barber","barber","square","square","barber","barber","barber","barber","barber","barber","barber","barber","barber","barber"],"twins":["school","house","school","school","school","church","church","school","church","school","school","school","post","square","square","house","house"],"crumb":["church","church","square","bakery","school","bakery","square","square","church","bakery","square","post","square","square","pub","pub","bakery"],"gloom":["church","church","church","bakery","square","church","church","square","square","bakery","barber","post","square","church","church","pub","square"],"polly":["pub","school","square","square","pub","pub","school","bakery","square","pub","pub","pub","house","house","pub","pub","square"],"dimble":["post","church","house","church","square","square","church","church","church","church","church","church","church","square","pub","church","church"],"zara":["barber","barber","barber","school","school","barber","school","school","barber","school","barber","barber","church","church","house","pub","barber"]},"par":9,"hint":{"preview":0,"n":0},"newc":[],"tags":"ghost","fakeFirst":false},{"id":"seance","ch":3,"title":"The Séance","intro":"At the séance, the host sniffed the Duchess's ghost. Madame Zara heard it first — and yawned. Bring it back to her when it's TERRIFYING.","tip":null,"start":{"s":{"own":null,"n":"host","q":1},"v":{"c":"eat","i":0},"o":{"own":"duchess","n":"ghost","q":1},"t":0},"truth":null,"goal":{"s":{"own":null,"n":"ghost","q":12},"v":{"c":"love","i":2},"o":{"own":"duchess","n":"toast","q":1},"t":3},"target":"zara","first":"zara","hours":15,"who":{"barnaby":["square","barber","barber","barber","post","square","house","square","barber","pub","pub","barber","barber","barber","church","church"],"bluster":["church","church","square","pub","pub","pub","pub","square","pub","square","square","pub","square","barber","barber","pub"],"twins":["house","church","school","square","square","square","school","school","school","school","school","school","square","square","school","school"],"grandpa":["church","barber","square","church","church","square","church","square","square","house","house","church","church","church","church","bakery"],"crumb":["bakery","bakery","house","house","bakery","bakery","bakery","school","square","bakery","church","square","bakery","square","bakery","square"],"pip":["school","school","school","church","post","school","house","school","school","school","school","school","school","square","school","post"],"gloom":["church","church","church","church","church","school","pub","post","square","bakery","bakery","square","post","square","church","square"],"polly":["school","square","square","pub","pub","pub","pub","pub","pub","pub","square","square","square","square","pub","bakery"],"snide":["square","square","square","square","square","square","barber","barber","square","square","square","square","square","square","square","square"],"percy":["square","square","square","square","square","post","pub","school","post","house","house","post","post","post","bakery","post"],"zara":["square","barber","barber","barber","barber","bakery","bakery","barber","barber","bakery","bakery","barber","house","house","bakery","barber"]},"par":11,"hint":{"preview":0,"n":0},"newc":[],"tags":"ghost","fakeFirst":false},{"id":"crier","ch":4,"title":"OYEZ! OYEZ!","intro":"Mr. Inkwell, editor of the Gazette, needs a front page by tonight. The Town Crier shouts everything at MAXIMUM VOLUME. The mayor's pig winked at the Duchess.","tip":null,"start":{"s":{"own":"mayor","n":"pig","q":1},"v":{"c":"love","i":1},"o":{"own":null,"n":"duchess","q":1},"t":0},"truth":null,"goal":{"s":{"own":null,"n":"duchess","q":1},"v":{"c":"love","i":4},"o":{"own":"mayor","n":"pig","q":12},"t":1},"target":"editor","first":"tom","hours":14,"who":{"crier":["square","square","post","square","square","square","square","square","square","square","square","square","square","square","square"],"dimble":["church","church","church","square","square","church","square","square","church","church","church","church","square","church","house"],"percy":["post","post","post","post","post","square","post","bakery","bakery","post","post","pub","pub","square","square"],"grandpa":["church","church","church","square","square","church","church","pub","pub","church","church","church","church","church","church"],"tom":["pub","pub","post","square","pub","pub","pub","barber","pub","pub","square","pub","pub","church","church"],"gloom":["church","church","church","church","church","church","church","church","bakery","square","square","bakery","pub","pub","church"],"twins":["bakery","school","church","church","school","pub","pub","barber","church","school","school","barber","square","school","school"],"polly":["square","square","barber","barber","square","square","pub","pub","square","square","school","bakery","pub","pub","pub"],"crumb":["bakery","school","school","bakery","bakery","square","square","bakery","bakery","post","square","bakery","pub","bakery","bakery"],"editor":["pub","bakery","bakery","post","pub","pub","post","post","post","post","post","post","post","bakery","post"]},"par":6,"hint":{"preview":0,"n":1},"newc":["crier"],"tags":"press","fakeFirst":false},{"id":"mabel","ch":4,"title":"Shhhhh!","intro":"The vicar declared war on a dozen geese at a funeral. Even for Pinecrest, that's a lot. Mabel the librarian shushes everything down to a whisper.","tip":null,"start":{"s":{"own":null,"n":"vicar","q":1},"v":{"c":"fight","i":4},"o":{"own":null,"n":"goose","q":12},"t":3},"truth":null,"goal":{"s":{"own":null,"n":"goose","q":99},"v":{"c":"fight","i":3},"o":{"own":null,"n":"vicar","q":1},"t":1},"target":"editor","first":"gloom","hours":15,"who":{"mabel":["square","square","post","square","post","post","bakery","post","post","church","church","square","post","square","square","post"],"dimble":["church","church","house","house","post","square","church","barber","church","square","church","church","church","church","house","house"],"percy":["square","post","post","house","house","post","church","post","house","post","post","post","post","post","post","square"],"barnaby":["post","post","pub","pub","pub","pub","barber","barber","barber","church","barber","barber","barber","barber","barber","barber"],"pip":["church","school","school","square","square","school","square","church","church","school","school","square","post","post","school","school"],"crier":["square","square","square","school","square","barber","barber","square","house","square","square","square","square","square","square","square"],"twins":["school","square","school","school","school","square","school","square","school","square","square","post","church","school","school","school"],"gloom":["barber","barber","church","square","church","church","church","school","school","church","square","square","church","square","square","square"],"bluster":["pub","square","square","pub","pub","church","church","pub","barber","barber","pub","pub","post","square","square","pub"],"crumb":["bakery","bakery","bakery","bakery","pub","pub","bakery","bakery","square","square","bakery","bakery","school","bakery","bakery","house"],"editor":["post","post","post","post","church","church","bakery","bakery","post","church","church","post","post","post","school","post"]},"par":7,"hint":{"preview":0,"n":1},"newc":["mabel"],"tags":"press","fakeFirst":false},{"id":"penny","ch":4,"title":"Carry the One","intro":"The mayor's goat inhaled every cake in town. Mr. Pennywhistle the accountant would like to recount the cakes. Properly. Twice.","tip":null,"start":{"s":{"own":"mayor","n":"goat","q":1},"v":{"c":"eat","i":4},"o":{"own":null,"n":"cake","q":99},"t":0},"truth":null,"goal":{"s":{"own":"mayor","n":"goat","q":3},"v":{"c":"love","i":0},"o":{"own":null,"n":"cake","q":1},"t":1},"target":"editor","first":"crumb","hours":15,"who":{"penny":["bakery","school","house","house","barber","square","house","house","post","house","post","square","house","house","house","square"],"percy":["post","post","post","post","post","post","post","square","post","square","square","post","post","post","post","post"],"barnaby":["barber","school","barber","square","barber","barber","barber","church","church","barber","house","barber","school","school","square","square"],"bluster":["church","church","pub","square","square","square","bakery","pub","pub","square","square","pub","pub","square","pub","pub"],"snide":["square","square","church","church","church","church","church","square","square","square","square","square","square","square","square","square"],"twins":["school","square","square","school","school","square","bakery","bakery","post","post","post","house","school","school","square","school"],"pip":["school","school","school","square","square","square","square","school","school","pub","pub","school","school","school","school","church"],"crier":["square","square","square","square","post","post","square","square","square","square","square","square","square","square","square","square"],"crumb":["bakery","bakery","bakery","bakery","bakery","bakery","bakery","school","school","school","school","bakery","bakery","bakery","square","square"],"mabel":["barber","square","square","post","post","post","post","school","pub","pub","post","church","church","house","post","square"],"gloom":["barber","church","square","square","square","house","school","school","square","church","square","square","church","house","house","church"],"editor":["post","square","post","square","square","post","post","square","post","barber","barber","post","post","school","house","post"]},"par":8,"hint":{"preview":0,"n":0},"newc":["penny"],"tags":"press","fakeFirst":false},{"id":"llamageddon","ch":4,"title":"Llamageddon","intro":"The butler waved at the Duchess's llama, and it was no accident. Mr. Inkwell yawned. Bring it back to him when it's the END OF THE WORLD.","tip":null,"start":{"s":{"own":null,"n":"butler","q":1},"v":{"c":"love","i":0},"o":{"own":"duchess","n":"llama","q":1},"t":1},"truth":null,"goal":{"s":{"own":null,"n":"llama","q":99},"v":{"c":"fight","i":4},"o":{"own":null,"n":"butler","q":1},"t":3},"target":"editor","first":"editor","hours":16,"who":{"bluster":["pub","square","square","pub","pub","pub","pub","square","square","pub","pub","pub","pub","pub","barber","barber","square"],"crier":["square","square","square","house","square","bakery","square","square","square","square","square","square","square","square","square","square","square"],"percy":["school","school","bakery","post","post","house","school","barber","square","barber","barber","pub","pub","post","post","post","post"],"twins":["school","school","school","square","school","square","school","bakery","school","school","church","pub","school","square","school","school","school"],"mabel":["post","bakery","bakery","post","square","post","barber","barber","pub","square","post","square","square","square","square","square","post"],"tom":["pub","pub","pub","house","pub","house","square","square","pub","bakery","bakery","square","church","church","school","square","square"],"pip":["pub","pub","school","school","school","post","school","school","school","school","school","house","barber","bakery","school","school","square"],"grandpa":["church","church","church","square","square","church","square","barber","bakery","church","church","church","church","church","church","church","church"],"crumb":["bakery","bakery","bakery","bakery","bakery","bakery","square","bakery","bakery","pub","square","bakery","bakery","square","square","bakery","bakery"],"snide":["square","square","square","house","house","square","square","square","square","square","square","square","square","square","square","post","barber"],"gloom":["church","church","church","square","square","church","church","bakery","school","church","church","church","school","church","church","square","square"],"dimble":["post","post","square","church","post","post","square","square","pub","church","square","church","church","square","square","church","square"],"editor":["pub","post","square","square","post","house","post","post","square","post","post","post","post","post","school","school","post"]},"par":10,"hint":{"preview":0,"n":0},"newc":[],"tags":"press","fakeFirst":false},{"id":"finale","ch":4,"title":"The Goat, Again","intro":"Remember the goat? The mayor's goat ate a cake. It's still the biggest story Pinecrest ever had. Make it the biggest story the WORLD has ever had.","tip":null,"start":{"s":{"own":"mayor","n":"goat","q":1},"v":{"c":"eat","i":2},"o":{"own":null,"n":"cake","q":1},"t":0},"truth":null,"goal":{"s":{"own":null,"n":"mayor","q":3},"v":{"c":"love","i":4},"o":{"own":null,"n":"goat","q":1},"t":3},"target":"editor","first":"crumb","hours":16,"who":{"tom":["house","square","post","pub","bakery","bakery","bakery","pub","pub","square","pub","pub","barber","barber","pub","square","pub"],"twins":["school","school","school","school","square","square","school","post","square","square","school","square","school","school","church","school","school"],"percy":["square","square","post","barber","barber","post","post","square","bakery","post","post","post","square","school","school","bakery","bakery"],"bluster":["square","pub","pub","church","square","square","barber","barber","pub","church","pub","pub","church","pub","pub","post","pub"],"crier":["square","square","square","square","bakery","square","bakery","bakery","square","church","church","house","square","square","square","square","square"],"pip":["school","school","pub","pub","square","square","school","church","school","bakery","bakery","church","school","school","school","school","school"],"crumb":["square","post","post","square","square","square","bakery","square","square","barber","bakery","bakery","square","bakery","bakery","bakery","bakery"],"grandpa":["church","church","church","house","house","bakery","church","square","church","barber","barber","church","church","church","church","square","square"],"mabel":["post","post","bakery","bakery","post","post","post","post","post","post","post","post","square","square","post","square","post"],"penny":["house","pub","pub","house","house","house","house","house","house","house","house","house","house","house","square","bakery","bakery"],"barnaby":["square","square","barber","barber","house","square","bakery","post","post","post","square","pub","pub","square","barber","barber","bakery"],"primm":["house","school","square","school","school","school","school","school","school","pub","pub","square","square","square","square","house","house"],"gloom":["house","house","bakery","bakery","barber","bakery","bakery","post","square","square","square","pub","church","school","church","post","church"],"snide":["pub","pub","square","square","square","bakery","bakery","square","square","square","square","square","square","square","square","square","barber"],"editor":["square","post","square","post","square","house","house","square","post","post","post","house","house","square","square","post","post"]},"par":11,"hint":{"preview":0,"n":0},"newc":[],"tags":"press","fakeFirst":false}];
+
+LEVELS.forEach((L,i)=>{ L.tip=null; if(i<2) L.tutorial=true; if(L.ch>=2) L.hint={preview:0,n:0}; });
+// =====================================================================================
+//  SOUND - everything is synthesised live: plucked-string music, babbling voices,
+//  gasps, pens, pops, a church bell, birds, a printing press, a sad trombone.
+// =====================================================================================
+const SND={ctx:null,on:true};
+function sndInit(){ if(SND.ctx) return; const C=new (window.AudioContext||window.webkitAudioContext)(); SND.ctx=C;
+  const comp=C.createDynamicsCompressor(); comp.threshold.value=-16; comp.ratio.value=3.5; comp.attack.value=.004; comp.release.value=.2; comp.connect(C.destination);
+  SND.master=C.createGain(); SND.master.gain.value=.9; SND.master.connect(comp);
+  // a warm room reverb from a generated impulse
+  const len=C.sampleRate*2.2, ir=C.createBuffer(2,len,C.sampleRate); for(let ch=0;ch<2;ch++){ const d=ir.getChannelData(ch); for(let i=0;i<len;i++){ const t=i/len; d[i]=(Math.random()*2-1)*Math.pow(1-t,3.2)*(i<C.sampleRate*.01?i/(C.sampleRate*.01):1); } }
+  SND.rev=C.createConvolver(); SND.rev.buffer=ir; SND.revG=C.createGain(); SND.revG.gain.value=.28; SND.rev.connect(SND.revG); SND.revG.connect(SND.master);
+  SND.sfx=C.createGain(); SND.sfx.gain.value=1; SND.sfx.connect(SND.master); SND.sfx.connect(SND.rev);
+  SND.mus=C.createGain(); SND.mus.gain.value=.0; SND.mus.connect(SND.master); const mr=C.createGain(); mr.gain.value=.5; SND.mus.connect(mr); mr.connect(SND.rev);
+  SND.amb=C.createGain(); SND.amb.gain.value=.5; SND.amb.connect(SND.master);
+  SND.noise=C.createBuffer(1,C.sampleRate*2,C.sampleRate); const nd=SND.noise.getChannelData(0); for(let i=0;i<nd.length;i++) nd[i]=Math.random()*2-1;
+  buildPlucks(); ambience(); }
+const now=()=>SND.ctx.currentTime;
+function env(g,t,a,peak,d,sus,r,end){ g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak,t+a); g.gain.exponentialRampToValueAtTime(Math.max(.0001,peak*sus),t+a+d); if(end) g.gain.exponentialRampToValueAtTime(.0001,end+r); }
+function noiseSrc(t,dur){ const s=SND.ctx.createBufferSource(); s.buffer=SND.noise; s.loop=true; s.start(t,Math.random()*1.5); s.stop(t+dur+.05); return s; }
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+
+// ---------------------------------------------------------------- plucked strings (Karplus-Strong), rendered once into buffers
+const PLUCK={};
+function ksBuffer(freq,dur,bright,damp){ const C=SND.ctx, sr=C.sampleRate, N=Math.round(sr/freq), len=Math.round(sr*dur), b=C.createBuffer(1,len,sr), d=b.getChannelData(0); const ring=new Float32Array(N);
+  for(let i=0;i<N;i++) ring[i]=(Math.random()*2-1)*(1-bright*.5)+(i<N/2?bright*.3:-bright*.3);
+  let p=0, last=0; for(let i=0;i<len;i++){ const v=ring[p]; const nv=damp*(.5*(v+ring[(p+1)%N])); ring[p]=nv; d[i]=v; p=(p+1)%N; last=v; }
+  for(let i=0;i<Math.min(len,200);i++) d[i]*=i/200; return b; }
+function buildPlucks(){ for(let m=36;m<=88;m++){ PLUCK[m]=ksBuffer(mtof(m),m<52?1.6:1.1,m<52?.2:.6,m<52?.997:.994); } }
+function pluck(m,t,vol,dest,pan){ const C=SND.ctx; const s=C.createBufferSource(); s.buffer=PLUCK[Math.max(36,Math.min(88,m))]; const g=C.createGain(); g.gain.value=vol; const p=C.createStereoPanner(); p.pan.value=pan||0; s.connect(g); g.connect(p); p.connect(dest||SND.mus); s.start(t); }
+
+// ---------------------------------------------------------------- the music: a sneaky, swinging little tune for plucked strings, tuba and woodblock
+const SONG=(()=>{ // [beat, midi, length] in 4/4, 2 bars per row, swing applied later
+  const mel=[ // A section: tiptoeing
+   [0,72,.5],[.5,74,.5],[1,75,.5],[1.5,74,.5],[2,72,1],[3,67,.5],[3.5,68,.5], [4,67,.5],[4.5,65,.5],[5,63,1],[6,67,1.5],[7.5,0,.5],
+   [8,72,.5],[8.5,74,.5],[9,75,.5],[9.5,77,.5],[10,79,1],[11,77,.5],[11.5,75,.5], [12,74,.5],[12.5,75,.5],[13,74,.5],[13.5,71,.5],[14,72,1.5],[15.5,0,.5],
+   // B section: the gossip spreads
+   [16,79,.5],[16.5,79,.5],[17,80,.5],[17.5,79,.5],[18,77,.5],[18.5,75,.5],[19,77,1], [20,75,.5],[20.5,75,.5],[21,77,.5],[21.5,75,.5],[22,74,.5],[22.5,72,.5],[23,74,1],
+   [24,72,.5],[24.5,74,.5],[25,75,.5],[25.5,79,.5],[26,84,1],[27,83,.5],[27.5,80,.5], [28,79,.5],[28.5,77,.5],[29,75,.5],[29.5,74,.5],[30,72,1.5],[31.5,0,.5]];
+  const bass=[48,48,55,55,53,53,55,55, 48,48,55,55,53,55,48,48, 56,56,51,51,53,53,55,55, 48,48,53,53,55,55,48,43];
+  const chords={48:[60,63,67],55:[59,62,67],53:[60,65,68],56:[60,63,68],51:[58,63,67],43:[59,62,67]}; return {mel,bass,chords,len:32}; })();
+const MUS={playing:false,next:0,beat:0,bpm:118};
+function musicStart(){ if(!SND.ctx||MUS.playing) return; MUS.playing=true; MUS.next=now()+.1; MUS.beat=0; SND.mus.gain.cancelScheduledValues(now()); SND.mus.gain.setTargetAtTime(.55,now(),1.2); }
+function musicDuck(on){ if(!SND.ctx) return; SND.mus.gain.setTargetAtTime(on?.22:.55,now(),.15); }
+function musicTick(){ if(!SND.ctx||!MUS.playing) return; const spb=60/MUS.bpm;
+  while(MUS.next<now()+.3){ const b=MUS.beat%SONG.len, t=MUS.next; const sw=x=>x%1===.5?.16*spb:0;
+    // tuba on 1 and 3, woodblock on 2 and 4, a shaker on the offbeats
+    if(b%1===0){ const bi=Math.floor(b), bm=SONG.bass[bi]; if(bi%2===0) tuba(bm-12,t,spb*.9); else { woodblock(t,.18); } const ch=SONG.chords[bm]; if(ch&&bi%2===1){ ch.forEach((m,k)=>pluck(m,t+k*.012,.09,SND.mus,(k-1)*.4)); } }
+    if(b%1===.5) shaker(t+sw(b),.05);
+    for(const [mb,m,l] of SONG.mel) if(Math.abs(mb-b)<.01&&m) pluck(m,t+sw(b),.32,SND.mus,.15);
+    MUS.next+=spb*.5; MUS.beat=(MUS.beat+.5)%SONG.len; } }
+function tuba(m,t,d){ const C=SND.ctx, o=C.createOscillator(), o2=C.createOscillator(), f=C.createBiquadFilter(), g=C.createGain(); o.type='sawtooth'; o2.type='square'; o.frequency.value=mtof(m); o2.frequency.value=mtof(m)*1.003; f.type='lowpass'; f.Q.value=1.5;
+  f.frequency.setValueAtTime(180,t); f.frequency.linearRampToValueAtTime(700,t+.05); f.frequency.exponentialRampToValueAtTime(260,t+d); o.connect(f); o2.connect(f); f.connect(g); g.connect(SND.mus); env(g,t,.03,.16,.15,.6,.08,t+d*.8); o.start(t); o2.start(t); o.stop(t+d+.2); o2.stop(t+d+.2); }
+function woodblock(t,v){ const C=SND.ctx, o=C.createOscillator(), g=C.createGain(), f=C.createBiquadFilter(); o.type='sine'; o.frequency.setValueAtTime(1100,t); o.frequency.exponentialRampToValueAtTime(820,t+.05); f.type='bandpass'; f.frequency.value=1000; f.Q.value=4; o.connect(f); f.connect(g); g.connect(SND.mus); env(g,t,.001,v,.06,.01,.02,t+.06); o.start(t); o.stop(t+.12); }
+function shaker(t,v){ const C=SND.ctx, s=noiseSrc(t,.08), f=C.createBiquadFilter(), g=C.createGain(); f.type='highpass'; f.frequency.value=7000; s.connect(f); f.connect(g); g.connect(SND.mus); env(g,t,.01,v,.05,.01,.02,t+.05); }
+
+// ---------------------------------------------------------------- voices: babble through vowel formants, each villager with their own pitch and pace
+const VOW=[[730,1090],[530,1840],[270,2290],[570,840],[300,870],[660,1720],[440,1020]];
+function babble(text,voice,onWord){ if(!SND.ctx||!SND.on) return 0; const C=SND.ctx; const syl=Math.max(3,Math.min(26,Math.round(text.replace(/[^a-z]/gi,'').length/2.6))); const dur=.085/voice.sp; let t=now()+.02;
+  const bus=C.createGain(); bus.gain.value=.55; bus.connect(SND.sfx); const lp=C.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=3800; lp.connect(bus);
+  for(let i=0;i<syl;i++){ const v=VOW[(text.charCodeAt(i*2%text.length)+i)%VOW.length]; const d=dur*(.7+Math.random()*.6); const q=i===syl-1&&/\?|!/.test(text)?1.25:1;
+    const p=voice.p*(1+.18*Math.sin(i*1.7)+(Math.random()-.5)*.12)*(i===syl-1?(/\?/.test(text)?1.3:.85):1);
+    const o=C.createOscillator(); o.type='sawtooth'; o.frequency.setValueAtTime(p,t); o.frequency.linearRampToValueAtTime(p*(.92+Math.random()*.16),t+d);
+    const f1=C.createBiquadFilter(), f2=C.createBiquadFilter(); f1.type=f2.type='bandpass'; f1.frequency.value=v[0]*voice.f; f2.frequency.value=v[1]*voice.f; f1.Q.value=6; f2.Q.value=9;
+    const g=C.createGain(); o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(g); g.connect(lp); env(g,t,.012,.9*q,d*.5,.5,.03,t+d*.85); o.start(t); o.stop(t+d+.1);
+    if(i%2===0){ const n=noiseSrc(t,.03), nf=C.createBiquadFilter(), ng=C.createGain(); nf.type='highpass'; nf.frequency.value=3000; n.connect(nf); nf.connect(ng); ng.connect(lp); env(ng,t,.002,.12,.02,.01,.01,t+.02); }
+    t+=d+(i%4===3?dur*.8:dur*.15); }
+  return t-now(); }
+function gasp(voice){ if(!SND.ctx||!SND.on) return; const C=SND.ctx, t=now(); const n=noiseSrc(t,.5), f=C.createBiquadFilter(), g=C.createGain(); f.type='bandpass'; f.Q.value=2; f.frequency.setValueAtTime(700*voice.f,t); f.frequency.exponentialRampToValueAtTime(2400*voice.f,t+.28); n.connect(f); f.connect(g); g.connect(SND.sfx); env(g,t,.06,.5,.2,.2,.1,t+.32);
+  const o=C.createOscillator(), og=C.createGain(), of=C.createBiquadFilter(); o.type='sawtooth'; o.frequency.setValueAtTime(voice.p*1.4,t+.05); o.frequency.exponentialRampToValueAtTime(voice.p*2.1,t+.3); of.type='bandpass'; of.frequency.value=900*voice.f; of.Q.value=5; o.connect(of); of.connect(og); og.connect(SND.sfx); env(og,t+.05,.04,.18,.15,.2,.08,t+.3); o.start(t); o.stop(t+.45); }
+function crowd(kind){ if(!SND.ctx||!SND.on) return; const C=SND.ctx, t=now(); for(let k=0;k<7;k++){ const o=C.createOscillator(), f=C.createBiquadFilter(), g=C.createGain(); o.type='sawtooth'; const p=110+Math.random()*180; o.frequency.setValueAtTime(p,t);
+    if(kind==='ooh'){ o.frequency.linearRampToValueAtTime(p*1.35,t+.5); o.frequency.linearRampToValueAtTime(p*.95,t+1.3); } else { o.frequency.linearRampToValueAtTime(p*.8,t+.9); }
+    f.type='bandpass'; f.frequency.value=kind==='ooh'?520:700; f.Q.value=4; o.connect(f); f.connect(g); g.connect(SND.sfx); env(g,t+Math.random()*.08,.15,.07,.4,.6,.3,t+1.2); o.start(t); o.stop(t+1.7); } }
+function laugh(voice){ if(!SND.ctx||!SND.on) return; const C=SND.ctx; let t=now(); for(let i=0;i<6;i++){ const o=C.createOscillator(), f=C.createBiquadFilter(), g=C.createGain(); o.type='sawtooth'; const p=voice.p*(1.3-i*.04); o.frequency.setValueAtTime(p,t); o.frequency.linearRampToValueAtTime(p*.9,t+.09);
+    f.type='bandpass'; f.frequency.value=800*voice.f; f.Q.value=3; o.connect(f); f.connect(g); g.connect(SND.sfx); env(g,t,.01,.35,.05,.4,.03,t+.08); o.start(t); o.stop(t+.15); t+=.13; } }
+
+// ---------------------------------------------------------------- effects
+function sfx(name,o={}){ if(!SND.ctx||!SND.on) return; const C=SND.ctx, t=now();
+  const tone=(type,f0,f1,dur,vol,dest)=>{ const os=C.createOscillator(), g=C.createGain(); os.type=type; os.frequency.setValueAtTime(f0,t); if(f1) os.frequency.exponentialRampToValueAtTime(f1,t+dur); os.connect(g); g.connect(dest||SND.sfx); env(g,t,.005,vol,dur*.6,.3,.05,t+dur); os.start(t); os.stop(t+dur+.1); };
+  const nz=(type,f0,f1,q,dur,vol,start=0)=>{ const s=noiseSrc(t+start,dur), f=C.createBiquadFilter(), g=C.createGain(); f.type=type; f.Q.value=q; f.frequency.setValueAtTime(f0,t+start); if(f1) f.frequency.exponentialRampToValueAtTime(f1,t+start+dur); s.connect(f); f.connect(g); g.connect(SND.sfx); env(g,t+start,dur*.25,vol,dur*.5,.3,.05,t+start+dur); };
+  switch(name){
+    case 'pop': tone('sine',820,180,.14,.5); tone('triangle',1600,600,.05,.18); break;
+    case 'whoosh': nz('bandpass',300,2600,1.4,.42,.35); break;
+    case 'boing': { const os=C.createOscillator(), g=C.createGain(); os.type='sine'; os.frequency.setValueAtTime(200,t); for(let i=0;i<6;i++) os.frequency.linearRampToValueAtTime(i%2?260:420-i*20,t+.05+i*.05); os.connect(g); g.connect(SND.sfx); env(g,t,.01,.35,.2,.4,.1,t+.35); os.start(t); os.stop(t+.5); break; }
+    case 'scribble': for(let i=0;i<9;i++){ nz('bandpass',3200+Math.random()*2400,0,7,.035+Math.random()*.03,.22,i*.045+Math.random()*.02); } break;
+    case 'paper': for(let i=0;i<4;i++) nz('highpass',1800+Math.random()*1500,0,.7,.05,.18,i*.03); break;
+    case 'tick': tone('square',2400,1800,.02,.08); break;
+    case 'click': tone('triangle',900,600,.03,.15); break;
+    case 'bell': { const ps=[1,2.01,2.42,3.0,4.13,5.4]; ps.forEach((k,i)=>{ const os=C.createOscillator(), g=C.createGain(); os.type='sine'; os.frequency.value=196*k*(o.hi?1.5:1); os.connect(g); g.connect(SND.sfx); env(g,t,.004,.22/(i+1),2.5/(i+.6),.2,.5,t+2.6/(i+.5)); os.start(t); os.stop(t+4); }); break; }
+    case 'press': { for(let i=0;i<5;i++){ const tt=i*.13; tone('square',90,40,.08,.25); nz('lowpass',600,0,1,.06,.4,tt); nz('bandpass',2500,0,4,.03,.2,tt+.05); } break; }
+    case 'thud': tone('sine',140,45,.25,.6); nz('lowpass',400,0,1,.1,.3); break;
+    case 'nope': tone('square',220,140,.18,.12); break;
+    case 'trombone': { const ns=[[392,.0,.45],[370,.5,.45],[349,1.0,.45],[330,1.5,1.4]]; ns.forEach(([f,st,d])=>{ const os=C.createOscillator(), lp=C.createBiquadFilter(), g=C.createGain(), lfo=C.createOscillator(), lg=C.createGain(); os.type='sawtooth'; os.frequency.setValueAtTime(f*1.02,t+st); os.frequency.linearRampToValueAtTime(f*.97,t+st+d); lfo.frequency.value=st>1.2?5.5:0; lg.gain.value=st>1.2?9:0; lfo.connect(lg); lg.connect(os.frequency);
+        lp.type='lowpass'; lp.frequency.setValueAtTime(500,t+st); lp.frequency.linearRampToValueAtTime(1500,t+st+.08); lp.frequency.linearRampToValueAtTime(700,t+st+d); os.connect(lp); lp.connect(g); g.connect(SND.sfx); env(g,t+st,.05,.3,.2,.75,.15,t+st+d); os.start(t+st); lfo.start(t+st); os.stop(t+st+d+.3); lfo.stop(t+st+d+.3); }); break; }
+    case 'fanfare': { const ns=[[60,0,.14],[64,.14,.14],[67,.28,.14],[72,.42,.9]]; ns.forEach(([m,st,d])=>{ [0,7,12].forEach((iv,k)=>{ if(st<.4&&k) return; const os=C.createOscillator(), lp=C.createBiquadFilter(), g=C.createGain(); os.type='sawtooth'; os.frequency.value=mtof(m+iv)*(1+(k-1)*.002);
+          lp.type='lowpass'; lp.frequency.setValueAtTime(600,t+st); lp.frequency.linearRampToValueAtTime(3200,t+st+.06); lp.frequency.exponentialRampToValueAtTime(1200,t+st+d); os.connect(lp); lp.connect(g); g.connect(SND.sfx); env(g,t+st,.02,.18,.15,.6,.2,t+st+d); os.start(t+st); os.stop(t+st+d+.4); }); }); woodblockS(t+.42); break; }
+    case 'ding': tone('sine',1320,0,.6,.25); tone('sine',1980,0,.4,.1); break;
+  } }
+function woodblockS(t){ const C=SND.ctx, o=C.createOscillator(), g=C.createGain(); o.type='sine'; o.frequency.setValueAtTime(1200,t); o.frequency.exponentialRampToValueAtTime(800,t+.05); o.connect(g); g.connect(SND.sfx); env(g,t,.001,.3,.05,.01,.02,t+.06); o.start(t); o.stop(t+.1); }
+// ---------------------------------------------------------------- the village: birds, a breeze, the odd dog
+function ambience(){ const C=SND.ctx; const s=noiseSrc(now(),99999), f=C.createBiquadFilter(), g=C.createGain(); f.type='lowpass'; f.frequency.value=500; s.connect(f); f.connect(g); g.connect(SND.amb); g.gain.value=.05;
+  const lfo=C.createOscillator(), lg=C.createGain(); lfo.frequency.value=.07; lg.gain.value=.03; lfo.connect(lg); lg.connect(g.gain); lfo.start(); }
+let birdT=0; function ambTick(dt){ if(!SND.ctx||!SND.on) return; birdT-=dt; if(birdT<=0){ birdT=1.5+Math.random()*4; bird(); } }
+function bird(){ const C=SND.ctx; let t=now(); const n=2+Math.random()*4|0, base=2600+Math.random()*1800; for(let i=0;i<n;i++){ const o=C.createOscillator(), m=C.createOscillator(), mg=C.createGain(), g=C.createGain(), p=C.createStereoPanner(); p.pan.value=Math.random()*1.6-.8;
+    o.type='sine'; o.frequency.setValueAtTime(base,t); o.frequency.exponentialRampToValueAtTime(base*(.7+Math.random()*.7),t+.08); m.frequency.value=40+Math.random()*30; mg.gain.value=300; m.connect(mg); mg.connect(o.frequency);
+    o.connect(g); g.connect(p); p.connect(SND.amb); env(g,t,.01,.05,.05,.3,.02,t+.09); o.start(t); m.start(t); o.stop(t+.15); m.stop(t+.15); t+=.11+Math.random()*.08; } }
+
+// =====================================================================================
+//  THE RUMOUR - the game: ink drawing, the village, the newspaper, input
+// =====================================================================================
+const W=960,H=540, INK='#1d1a17', PAPER='#f3ead6', PAPER2='#fbf6ea', RED='#d4202c', FADE='#8a7f6c';
+const $=id=>document.getElementById(id);
+const stage=$('stage'), cv=$('cv'), cx=cv.getContext('2d');
+// where people stand at each place (shifted from the rule-book map so the HUD never covers anything)
+const GP={church:[480,196],bakery:[175,296],pub:[795,276],square:[480,338],school:[165,452],post:[345,462],house:[590,458],barber:[815,432]};
+const LOOK={crumb:{w:1.4,h:1,hat:'chef'},tom:{w:1.05,h:.92,hat:'flat',slouch:1},dimble:{w:1.1,h:1.02,hat:'priest'},pip:{w:.78,h:.66,hat:'bow'},gloom:{w:1,h:1.05,hat:'veil'},
+  primm:{w:.8,h:1.18,hat:'bun'},barnaby:{w:1,h:1,hat:'quiff'},percy:{w:1,h:1,hat:'cap'},wife:{w:1.15,h:1.04,hat:'feather'},constable:{w:1.1,h:1.12,hat:'helmet'},
+  snide:{w:.85,h:1.14,hat:'bowler'},twins:{w:1.6,h:.72,hat:'none'},_twinA:{w:.8,h:.72,hat:'cap'},_twinB:{w:.8,h:.72,hat:'bow'},bluster:{w:1.25,h:1.05,hat:'army'},polly:{w:1,h:.85,hat:'none'},
+  grandpa:{w:.95,h:.9,hat:'bald',slouch:1},crier:{w:1.15,h:1.05,hat:'tricorn'},mabel:{w:1,h:1,hat:'beehive'},penny:{w:.9,h:1,hat:'visor'},
+  duchess:{w:1.55,h:1.08,hat:'tiara'},zara:{w:1.1,h:1,hat:'turban'},editor:{w:1,h:1.05,hat:'fedora'}};
+const IDLE={crumb:['Fresh buns! Ask me about my buns.','I put butter in EVERYTHING.','My scones have won awards. And lawsuits.'],
+  tom:['*hic*','I used to be a goat, you know.','Where\'s my other shoe?','Is it Tuesday? It feels Tuesday.'],
+  dimble:['Bless you. You didn\'t sneeze, but still.','Sunday\'s sermon: Thou Shalt Not Gossip.','The collection plate is NOT a frisbee.'],
+  pip:['I ate a worm today.','My dad could fight a goat.','Is gossip a vegetable?','I can burp the alphabet.'],
+  gloom:['Lovely day. For a funeral.','I wore black to my own birthday.','Doom. Doom, I say.'],
+  primm:['Citation needed.','Walk, don\'t run.','"Gonna" is not a word.'],
+  barnaby:['Short back, sides and secrets.','I once cut a man\'s hair so well he proposed.','Love is just hair, but in the heart.'],
+  percy:['I read all the postcards. For quality.','Package for... someone. Somewhere.','Rain, sleet, snow. Mostly gossip.'],
+  wife:['My husband is a saint. Probably.','I just KNOW he\'s hiding something.','Has anyone seen the mayor\'s goat?'],
+  constable:['Evening all.','I\'m watching you. Mostly the goat.','Crime never sleeps. I do, though.'],
+  snide:['Vote Snide!','The mayor stole my parking space.','I have a dossier on EVERYONE.'],
+  twins:['We\'re not twins. / We\'re not twins.','Stop copying me! / Stop copying me!','Jinx! / Jinx!'],
+  bluster:['When I was in the army...','Bring back conscription!','I once fought a bear. It started it.'],
+  polly:['SQUAWK!','Polly wants a scandal!','Pieces of eight!','Who\'s a pretty gossip?'],
+  grandpa:['EH?','When I was a boy, this was all fields.','Is it lunch? It feels like lunch.'],
+  crier:['OYEZ!','NOTHING TO REPORT! LOUDLY!','MY THROAT HURTS! OYEZ!'],
+  mabel:['Shh.','Books don\'t gossip. That\'s why I love them.','Your rumour is three weeks overdue.'],
+  penny:['Two plus two is four. Usually.','I itemised my breakfast.','Receipts. I need receipts.'],
+  duchess:['One is judging. Always.','One finds this marrow... adequate.','Fetch one\'s fainting couch.'],
+  zara:['I sense... a rumour.','The spirits are chatty today.','I knew you\'d say that.'],
+  editor:['I need a front page!','Nothing ever happens here.','Is the goat story still running?']};
+const WINLINE={wife:['HE WHAT?!','I KNEW IT. I KNEW IT!!','Pack my bags. And his.','Not again. NOT AGAIN.'],constable:['Right. That\'s illegal. Probably.','I\'m going to need a bigger notebook.','Nobody move. Especially the snake.','I\'m arresting EVERYONE.'],
+  duchess:['One is SCANDALISED.','Fetch one\'s fainting couch!','Best fête in four hundred years.','One shall need a stiff sherry.'],zara:['The spirits... CONFIRM IT!','I foresaw this! Mostly.','My crystal ball just cracked.','I\'m going to need a bigger crystal ball.'],
+  editor:['HOLD THE FRONT PAGE!','Pulitzer. Pulitzer! PULITZER!','Print a million copies. Print TWO million.','Finally. NEWS.']};
+const FAILLINE={wife:['...and?','That\'s not even interesting, dear.','I\'ve heard worse at bridge club.'],constable:['Not a crime. Move along.','I don\'t see the problem, sir.','Write it down? Write WHAT down?'],
+  duchess:['One is bored.','One has had more exciting sandwiches.','Next marrow, please.'],zara:['The spirits say: meh.','I didn\'t need to be psychic to know that was dull.','The ghosts are yawning.'],
+  editor:['That\'s not news, that\'s a Tuesday.','I\'ve printed better weather reports.','Page 47. Under the crossword.']};
+const FREE_STARTS=[S0('baker','cat','eat',0,null,'pie'),S0('mayor','goat','eat',2,null,'cake'),S0(null,'vicar','love',1,null,'llama'),S0('duchess','pig','fight',0,null,'sock'),S0(null,'ghost','eat',1,null,'toast'),S0('captain','donkey','love',0,null,'marrow')];
+
+// ---------------------------------------------------------------- seeded randomness + wobbly ink
+function rng(seed){ return ()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+let R=Math.random, J=1.1; const jr=()=>(R()-.5)*2*J;
+function path(c,pts,close){ c.beginPath(); const n=pts.length; for(let k=0;k<(close?n:n-1);k++){ const a=pts[k], b=pts[(k+1)%n]; const L=Math.hypot(b[0]-a[0],b[1]-a[1]), m=Math.max(1,L/13|0); if(k===0) c.moveTo(a[0]+jr(),a[1]+jr()); for(let i=1;i<=m;i++){ const t=i/m; c.lineTo(a[0]+(b[0]-a[0])*t+jr(),a[1]+(b[1]-a[1])*t+jr()); } } if(close) c.closePath(); }
+function ink(c,pts,close,fill,lw){ path(c,pts,close); if(fill){ c.fillStyle=fill; c.fill(); } c.strokeStyle=INK; c.lineJoin=c.lineCap='round'; c.lineWidth=lw||2; c.stroke(); const a=c.globalAlpha; c.globalAlpha=a*.35; path(c,pts,close); c.lineWidth=1; c.stroke(); c.globalAlpha=a; }
+const rect=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+function circ(x,y,r,n=14){ const p=[]; for(let i=0;i<n;i++){ const a=i/n*Math.PI*2; p.push([x+Math.cos(a)*r,y+Math.sin(a)*r]); } return p; }
+function hatch(c,pts,sp=5,ang=.8,lw=1){ c.save(); c.beginPath(); pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.closePath(); c.clip(); let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);});
+  const d=Math.hypot(x1-x0,y1-y0), cxm=(x0+x1)/2, cym=(y0+y1)/2, ca=Math.cos(ang), sa=Math.sin(ang); c.strokeStyle=INK; c.lineWidth=lw; c.beginPath();
+  for(let o=-d/2;o<d/2;o+=sp){ const ax=cxm+ca*(-d/2)-sa*o, ay=cym+sa*(-d/2)+ca*o, bx=cxm+ca*(d/2)-sa*o, by=cym+sa*(d/2)+ca*o; c.moveTo(ax+jr(),ay+jr()); c.lineTo(bx+jr(),by+jr()); } c.stroke(); c.restore(); }
+let DOTS=null, RDOTS=null; function mkDots(col,sz){ const p=document.createElement('canvas'); p.width=p.height=6; const g=p.getContext('2d'); g.fillStyle=col; g.beginPath(); g.arc(1.5,1.5,sz,0,7); g.arc(4.5,4.5,sz,0,7); g.fill(); return cx.createPattern(p,'repeat'); }
+function dots(c,pts,pat){ c.save(); c.beginPath(); pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.closePath(); c.fillStyle=pat||DOTS; c.fill(); c.restore(); }
+function label(c,t,x,y,sz,o={}){ c.font=(o.it?'italic ':'')+(o.b?'bold ':'')+sz+'px Georgia,serif'; c.textAlign=o.al||'center'; c.textBaseline='middle'; c.fillStyle=o.col||INK; c.fillText(t,x,y); }
+
+// ---------------------------------------------------------------- the village background, inked three times so it "boils"
+const BG=[]; let BGK=1;
+function paperTex(c,w,h,seed){ R=rng(seed); c.fillStyle=PAPER; c.fillRect(0,0,w,h); for(let i=0;i<w*h/90;i++){ c.fillStyle=`rgba(${R()<.5?'120,100,70':'255,250,240'},${R()*.08})`; c.fillRect(R()*w,R()*h,1+R()*2,1+R()*2); }
+  c.strokeStyle='rgba(120,100,70,.06)'; for(let i=0;i<w*h/4000;i++){ const x=R()*w,y=R()*h; c.beginPath(); c.moveTo(x,y); c.quadraticCurveTo(x+R()*30-15,y+R()*30-15,x+R()*50-25,y+R()*50-25); c.stroke(); }
+  const g=c.createRadialGradient(w/2,h/2,h*.35,w/2,h/2,h*.95); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(90,60,30,.22)'); c.fillStyle=g; c.fillRect(0,0,w,h); }
+function buildBG(){ const sc=Math.min(2,(stage.clientWidth*(window.devicePixelRatio||1))/W)||1; BGK=sc; BG.length=0;
+  const paper=document.createElement('canvas'); paper.width=W*sc; paper.height=H*sc; const pc=paper.getContext('2d'); pc.scale(sc,sc); paperTex(pc,W,H,7);
+  for(let k=0;k<3;k++){ const b=document.createElement('canvas'); b.width=W*sc; b.height=H*sc; const c=b.getContext('2d'); c.drawImage(paper,0,0); c.scale(sc,sc); R=rng(100+k*31); J=1.1; drawVillage(c); BG.push(b); } }
+function road(c,a,b,bend){ const mx=(a[0]+b[0])/2+bend[0], my=(a[1]+b[1])/2+bend[1]; c.save(); c.setLineDash([2,7]); c.lineWidth=2.2; c.strokeStyle='rgba(29,26,23,.55)'; c.beginPath(); c.moveTo(a[0],a[1]); c.quadraticCurveTo(mx+jr()*2,my+jr()*2,b[0],b[1]); c.stroke(); c.restore(); }
+function tree(c,x,y,s=1){ ink(c,[[x,y],[x,y-18*s]],false,null,2.4); const p=[]; for(let i=0;i<16;i++){ const a=i/16*Math.PI*2, r=(16+(i%2?4:0)+R()*3)*s; p.push([x+Math.cos(a)*r*1.05,y-30*s+Math.sin(a)*r*.9]); } ink(c,p,true,PAPER2,1.8); hatch(c,p.map(q=>[q[0]+4,q[1]+4]),5,-.7,.8); }
+function house(c,x,y,w,h,rh,o={}){ const body=rect(x-w/2,y-h,w,h); ink(c,body,true,PAPER2,2.2); hatch(c,rect(x+w/2-10,y-h,10,h),4,.8,.7);
+  const roof=o.flat?[[x-w/2-6,y-h],[x+w/2+6,y-h],[x+w/2-4,y-h-rh],[x-w/2+4,y-h-rh]]:[[x-w/2-8,y-h],[x+w/2+8,y-h],[x,y-h-rh]]; ink(c,roof,true,PAPER2,2.2); hatch(c,roof,4.5,o.ang||-.9,.9);
+  if(o.door!==false){ const d=rect(x-8,y-24,16,24); ink(c,d,true,INK,1.6); }
+  (o.win||[[-w/2+16,-h+16],[w/2-30,-h+16]]).forEach(([dx,dy])=>{ const wp=rect(x+dx,y+dy,14,13); ink(c,wp,true,PAPER,1.5); ink(c,[[x+dx+7,y+dy],[x+dx+7,y+dy+13]],false,null,1); ink(c,[[x+dx,y+dy+6.5],[x+dx+14,y+dy+6.5]],false,null,1); }); }
+function sign(c,x,y,t,sz=10,w){ w=w||t.length*sz*.62+12; ink(c,rect(x-w/2,y-sz*.9,w,sz*1.8),true,PAPER,1.5); label(c,t,x,y+1,sz,{b:1}); }
+function drawVillage(c){ const sq=GP.square; for(const p in GP) if(p!=='square') road(c,[sq[0],sq[1]+4],[GP[p][0],GP[p][1]+4],[(R()-.5)*40,(R()-.5)*30]);
+  [[320,250,1],[655,250,.9],[60,470,1.1],[930,340,.9],[260,360,.8],[700,350,.85],[905,520,.8],[460,520,.7],[40,250,.9]].forEach(t=>tree(c,...t));
+  // church
+  { const [x,y]=GP.church; house(c,x+12,y,96,56,30,{win:[[-32,-46],[18,-46]]}); const tw=[[x-52,y],[x-22,y],[x-22,y-78],[x-52,y-78]]; ink(c,tw,true,PAPER2,2.2); const sp=[[x-56,y-78],[x-18,y-78],[x-37,y-118]]; ink(c,sp,true,PAPER2,2); hatch(c,sp,4,-.9,.9);
+    ink(c,[[x-37,y-118],[x-37,y-134]],false,null,2); ink(c,[[x-43,y-128],[x-31,y-128]],false,null,2); ink(c,circ(x-37,y-58,7,10),true,PAPER,1.5); ink(c,[[x-37,y-58],[x-37,y-63]],false,null,1.2); ink(c,[[x-37,y-58],[x-33,y-56]],false,null,1.2);
+    sign(c,x+14,y-68,'SINS FORGIVEN (MOST)',8); }
+  // bakery
+  { const [x,y]=GP.bakery; house(c,x,y,104,56,20,{flat:1,win:[[-44,-46],[30,-46]]}); for(let i=0;i<7;i++){ const ax=x-52+i*15; const t=[[ax,y-56],[ax+15,y-56],[ax+7.5,y-46]]; ink(c,t,true,i%2?PAPER2:INK,1.2); }
+    const lo=[]; for(let i=0;i<12;i++){ const a=Math.PI+i/11*Math.PI; lo.push([x+Math.cos(a)*26,y-80+Math.sin(a)*13]); } ink(c,lo,true,PAPER2,2); for(let i=-1;i<=1;i++) ink(c,[[x+i*10-3,y-86],[x+i*10+3,y-80]],false,null,1.4);
+    sign(c,x,y-66,'BAKERY · est. yesterday',8.5); }
+  // pub
+  { const [x,y]=GP.pub; house(c,x,y,110,58,30,{win:[[-46,-44],[30,-44]]}); ink(c,[[x+62,y],[x+62,y-74],[x+86,y-74]],false,null,2); ink(c,[[x+70,y-74],[x+70,y-66]],false,null,1); ink(c,[[x+82,y-74],[x+82,y-66]],false,null,1);
+    const sg=rect(x+64,y-66,26,22); ink(c,sg,true,PAPER2,1.6); // an upside-down duck. it drowned.
+    ink(c,[[x+70,y-50],[x+84,y-50],[x+86,y-56],[x+78,y-58],[x+70,y-55]],true,PAPER2,1.2); ink(c,[[x+74,y-50],[x+73,y-46]],false,null,1); ink(c,[[x+80,y-50],[x+81,y-46]],false,null,1); label(c,'x',x+72,y-54,7);
+    sign(c,x-4,y-70,'THE DROWNED DUCK',9); ink(c,circ(x-64,y-8,8,10),true,PAPER2,1.6); hatch(c,circ(x-64,y-8,8,10),3,0,.6); }
+  // school
+  { const [x,y]=GP.school; house(c,x,y,112,54,26,{win:[[-46,-42],[30,-42]]}); ink(c,rect(x-9,y-96,18,20),true,PAPER2,1.6); ink(c,[[x-12,y-96],[x+12,y-96],[x,y-108]],true,INK,1.4); ink(c,circ(x,y-87,4,8),true,INK,1);
+    sign(c,x,y-62,'NO RUNNING · NO GOATS',8.5); }
+  // post office
+  { const [x,y]=GP.post; house(c,x,y,88,50,24,{win:[[-36,-40]]}); sign(c,x+4,y-58,'POST · NO REFUNDS',8); const pb=[[x+30,y],[x+40,y],[x+40,y-26],[x+35,y-31],[x+30,y-26]]; ink(c,pb,true,INK,1.4); ink(c,[[x+32,y-20],[x+38,y-20]],false,null,1); c.strokeStyle=PAPER; c.beginPath(); c.moveTo(x+32,y-20); c.lineTo(x+38,y-20); c.stroke(); }
+  // mayor's house
+  { const [x,y]=GP.house; house(c,x,y,128,64,30,{win:[[-56,-52],[42,-52]],door:false}); for(let i=-1;i<=1;i+=2){ ink(c,rect(x+i*18-3,y-56,6,56),true,PAPER,1.3); } ink(c,rect(x-10,y-30,20,30),true,INK,1.6); ink(c,[[x,y-94],[x,y-124]],false,null,1.6); ink(c,[[x,y-124],[x+18,y-119],[x,y-113]],true,PAPER2,1.4);
+    sign(c,x,y-66,'MAYOR · knock quietly',8.5); }
+  // barber
+  { const [x,y]=GP.barber; house(c,x,y,92,54,24,{win:[[-38,-42],[24,-42]]}); const pl=rect(x-56,y-44,8,40); ink(c,pl,true,PAPER2,1.6); for(let i=0;i<5;i++) ink(c,[[x-56,y-40+i*8],[x-48,y-44+i*8]],false,null,2); ink(c,circ(x-52,y-47,4,8),true,INK,1);
+    sign(c,x,y-62,'BARBER · we also do teeth',8); }
+  // the square: a well and a gossip stall
+  { const [x,y]=GP.square; ink(c,[[x-62,y-56],[x-62,y-30]],false,null,1.6); ink(c,[[x-30,y-56],[x-30,y-30]],false,null,1.6); ink(c,[[x-68,y-56],[x-24,y-56],[x-46,y-70]],true,PAPER2,1.6); hatch(c,[[x-68,y-56],[x-24,y-56],[x-46,y-70]],3.5,-.9,.7); const wl=[[x-66,y-30],[x-26,y-30],[x-28,y-14],[x-64,y-14]]; ink(c,wl,true,PAPER2,1.8); for(let i=0;i<3;i++) ink(c,[[x-66,y-24+i*5],[x-26,y-24+i*5]],false,null,.7);
+    ink(c,rect(x+26,y-44,46,26),true,PAPER2,1.6); for(let i=0;i<4;i++){ ink(c,[[x+24+i*12,y-44],[x+36+i*12,y-44],[x+30+i*12,y-52]],true,i%2?INK:PAPER2,1.1); } label(c,'GOSSIP',x+49,y-36,8,{b:1}); label(c,'2p a go',x+49,y-26,7,{it:1});
+    ink(c,[[x-110,y-74],[x,y-62],[x+110,y-74]],false,null,1); for(let i=0;i<9;i++){ const t=i/8, bx=x-104+i*26, by=y-73+Math.sin(t*Math.PI)*10; ink(c,[[bx-5,by],[bx+5,by],[bx,by+9]],true,i%2?INK:PAPER2,1); } }
+  for(const p in GP){ const [x,y]=GP[p]; label(c,PLACES[p].name.toUpperCase(),x,y+30,9,{b:1,col:'rgba(29,26,23,.7)'}); }
+  // a coffee ring, because somebody read the paper here
+  c.save(); c.strokeStyle='rgba(120,80,40,.14)'; c.lineWidth=5; c.beginPath(); c.arc(905,215,30,0,6.2); c.stroke(); c.lineWidth=2; c.beginPath(); c.arc(907,218,25,.5,5.5); c.stroke(); c.restore(); }
+
+// ---------------------------------------------------------------- people
+function drawParrot(c,x,y,o={}){ const s=o.s||1; ink(c,[[x,y],[x,y-30*s]],false,null,2.2); ink(c,[[x-9*s,y],[x+9*s,y]],false,null,2.2); ink(c,[[x-12*s,y-30*s],[x+12*s,y-30*s]],false,null,2.2);
+  const by=y-30*s+(o.bob||0)-(o.shock?3:0); const body=[[x-6*s,by-2*s],[x+5*s,by-4*s],[x+7*s,by-16*s],[x+2*s,by-24*s],[x-5*s,by-20*s],[x-7*s,by-10*s]]; ink(c,body,true,PAPER2,1.8); hatch(c,[[x-6*s,by-2*s],[x+5*s,by-4*s],[x+4*s,by-12*s],[x-6*s,by-10*s]],2.6,.7,.8);
+  ink(c,[[x-4*s,by-3*s],[x-10*s,by+12*s],[x-4*s,by+10*s],[x,by-2*s]],true,INK,1.2); ink(c,[[x+5*s,by-20*s],[x+12*s,by-18*s],[x+7*s,by-14*s]],true,INK,1.2);
+  c.fillStyle=INK; c.beginPath(); c.arc(x+3*s,by-19*s,1.6*s,0,7); c.fill(); if(o.talk){ ink(c,[[x+7*s,by-15*s],[x+11*s,by-12*s]],false,null,1.2); }
+  if(o.arms){ ink(c,[[x-6*s,by-14*s],[x-16*s,by-24*s],[x-12*s,by-12*s]],true,PAPER2,1.2); } }
+function drawPerson(c,x,y,id,o={}){
+  if(id==='twins'){ const s=o.s||1; drawPerson(c,x-7*s,y,'_twinA',Object.assign({},o,{s:s*.95})); drawPerson(c,x+8*s,y+1,'_twinB',Object.assign({},o,{s:s*.95,bob:(o.bob||0)*-1})); return; }
+  if(id==='polly') return drawParrot(c,x,y,o);
+  const L=LOOK[id]||{w:1,h:1,hat:o.hat||'none'}; const s=o.s||1, Hh=40*L.h*s, Wd=22*L.w*s, wk=o.walk||0, sl=L.slouch?3*s:0; const hx=x+sl, hy=y-Hh+2*s+(o.bob||0);
+  const leg=Math.sin(wk)*5*s; ink(c,[[x-4*s,y-12*s],[x-4*s-leg,y]],false,null,2.2); ink(c,[[x+4*s,y-12*s],[x+4*s+leg,y]],false,null,2.2);
+  const top=hy+8*s, body=[[x-Wd*.32+sl,top],[x+Wd*.32+sl,top],[x+Wd/2,y-10*s],[x-Wd/2,y-10*s]];
+  const arm=o.arms||0; ink(c,[[x-Wd*.35+sl,top+4*s],[x-Wd*.6-arm*6*s,top+(14-arm*22)*s]],false,null,2.2); ink(c,[[x+Wd*.35+sl,top+4*s],[x+Wd*.6+arm*6*s,top+(14-arm*22)*s]],false,null,2.2);
+  if(id==='duchess'){ const sk=[[x-Wd*.3+sl,top],[x+Wd*.3+sl,top],[x+Wd*.62,y-4*s],[x-Wd*.62,y-4*s]]; ink(c,sk,true,PAPER2,2); hatch(c,sk,3,-.8,.7); }
+  else if(id==='pip'||id[0]==='_'||id==='zara') { ink(c,body,true,PAPER2,2); hatch(c,body,3.5,.8,.8); } else ink(c,body,true,INK,2);
+  if(id==='crier'){ const bx=x+Wd*.6+arm*6*s, by=top+(14-arm*22)*s; ink(c,[[bx,by],[bx-4*s,by+9*s],[bx+4*s,by+9*s]],true,PAPER2,1.2); }
+  if(id==='mabel') ink(c,rect(x-Wd*.62-arm*6*s-5*s,top+(12-arm*22)*s,8*s,10*s),true,PAPER2,1.2);
+  if(id==='penny') ink(c,rect(x+Wd*.45,top+8*s,9*s,11*s),true,PAPER2,1.1);
+  if(id==='zara'){ ink(c,circ(x,top+16*s,5*s,10),true,PAPER2,1.4); c.fillStyle=PAPER2; c.fillRect(x-2*s,top+13*s,2*s,2*s); }
+  if(id==='editor') { ink(c,rect(x-3*s,top+4*s,7*s,5*s),true,PAPER2,1); }
+  if(id==='grandpa') ink(c,[[x+Wd*.6,top+14*s],[x+Wd*.7,y]],false,null,2);
+  if(id==='crumb') ink(c,[[x-Wd*.25,top+5*s],[x+Wd*.25,top+5*s],[x+Wd*.33,y-12*s],[x-Wd*.33,y-12*s]],true,PAPER2,1.2);
+  if(id==='dimble') ink(c,rect(hx-3*s,top,6*s,4*s),true,PAPER2,1);
+  if(id==='wife') for(let i=-2;i<=2;i++){ c.fillStyle=PAPER2; c.beginPath(); c.arc(hx+i*3*s,top+3*s+Math.abs(i)*-.6,1.4*s,0,7); c.fill(); }
+  if(id==='percy') { ink(c,[[x-Wd*.3,top+2*s],[x+Wd*.5,y-16*s]],false,null,1.2); ink(c,rect(x+Wd*.3,y-22*s,10*s,9*s),true,PAPER2,1.2); }
+  if(id==='tom') { ink(c,rect(x+Wd*.55,top+10*s,5*s,10*s),true,PAPER2,1.2); ink(c,[[x+Wd*.55+2.5*s,top+10*s],[x+Wd*.55+2.5*s,top+6*s]],false,null,1.4); }
+  if(id==='barnaby') { const sx=x-Wd*.62-arm*6*s, sy=top+(14-arm*22)*s; ink(c,[[sx,sy],[sx-5*s,sy-8*s]],false,null,1.2); ink(c,[[sx,sy],[sx+3*s,sy-9*s]],false,null,1.2); }
+  // head
+  const hr=8.5*s*(id==='pip'?1.15:1); ink(c,circ(hx,hy,hr,12),true,PAPER2,1.8);
+  const ex=o.look?Math.max(-1.5,Math.min(1.5,(o.look-x)/60))*s:0;
+  if(id==='tom'){ ink(c,[[hx-4.5*s+ex,hy-1*s],[hx-1.5*s+ex,hy-1*s]],false,null,1.3); ink(c,[[hx+1.5*s+ex,hy-1*s],[hx+4.5*s+ex,hy-1*s]],false,null,1.3); c.fillStyle='rgba(29,26,23,.25)'; c.beginPath(); c.arc(hx+ex,hy+2*s,2.4*s,0,7); c.fill(); }
+  else { c.fillStyle=INK; const ey=o.shock?2.2*s:1.5*s; c.beginPath(); c.ellipse(hx-3.2*s+ex,hy-1*s,1.3*s,ey,0,0,7); c.ellipse(hx+3.2*s+ex,hy-1*s,1.3*s,ey,0,0,7); c.fill(); }
+  if(id==='primm'){ c.strokeStyle=INK; c.lineWidth=1; c.beginPath(); c.arc(hx-3.2*s+ex,hy-1*s,2.6*s,0,7); c.moveTo(hx+5.8*s+ex,hy-1*s); c.arc(hx+3.2*s+ex,hy-1*s,2.6*s,0,7); c.stroke(); }
+  if(id==='barnaby'){ ink(c,[[hx-4*s,hy+2.6*s],[hx,hy+1.6*s],[hx+4*s,hy+2.6*s]],false,null,1.8); }
+  if(id==='bluster'){ ink(c,[[hx-8*s,hy+1*s],[hx-3*s,hy+1.5*s],[hx,hy+2.8*s],[hx+3*s,hy+1.5*s],[hx+8*s,hy+1*s],[hx+3*s,hy+4*s],[hx-3*s,hy+4*s]],true,INK,1.2); }
+  if(id==='snide'){ c.strokeStyle=INK; c.lineWidth=1; c.beginPath(); c.arc(hx+3.2*s+ex,hy-1*s,2.8*s,0,7); c.stroke(); ink(c,[[hx+6*s,hy],[hx+7*s,hy+8*s]],false,null,.8); }
+  if(id==='mabel'){ c.strokeStyle=INK; c.lineWidth=1.2; c.beginPath(); c.rect(hx-6*s+ex,hy-3*s,5*s,4*s); c.rect(hx+1*s+ex,hy-3*s,5*s,4*s); c.stroke(); }
+  if(id==='grandpa'){ ink(c,[[hx-8*s,hy],[hx-16*s,hy-4*s],[hx-18*s,hy+3*s],[hx-8*s,hy+2*s]],true,PAPER2,1.2); ink(c,[[hx-4*s,hy+5*s],[hx+4*s,hy+5*s]],false,null,1); }
+  if(o.talk){ c.fillStyle=INK; c.beginPath(); c.ellipse(hx+ex*.5,hy+4*s,2*s,(o.shock?3.2:1+Math.abs(Math.sin(o.talk*18))*2)*s,0,0,7); c.fill(); } else ink(c,[[hx-2*s,hy+4*s],[hx+2*s,hy+4.4*s]],false,null,1.2);
+  // hats
+  const ht=o.hat||L.hat, top2=hy-hr;
+  switch(ht){
+    case 'chef': ink(c,[[hx-6*s,top2+2*s],[hx+6*s,top2+2*s],[hx+9*s,top2-9*s],[hx+3*s,top2-14*s],[hx-3*s,top2-14*s],[hx-9*s,top2-9*s]],true,PAPER2,1.6); break;
+    case 'flat': ink(c,[[hx-9*s,top2+3*s],[hx+12*s,top2+3*s],[hx+6*s,top2-2*s],[hx-7*s,top2-2*s]],true,INK,1.4); break;
+    case 'priest': ink(c,[[hx-12*s,top2+3*s],[hx+12*s,top2+3*s]],false,null,2.6); ink(c,[[hx-6*s,top2+2*s],[hx-5*s,top2-5*s],[hx+5*s,top2-5*s],[hx+6*s,top2+2*s]],true,INK,1.4); break;
+    case 'bow': ink(c,[[hx,top2+1*s],[hx-7*s,top2-5*s],[hx-7*s,top2+5*s]],true,INK,1.2); ink(c,[[hx,top2+1*s],[hx+7*s,top2-5*s],[hx+7*s,top2+5*s]],true,INK,1.2); break;
+    case 'veil': { const v=[[hx-10*s,top2+2*s],[hx,top2-8*s],[hx+10*s,top2+2*s],[hx+11*s,hy+12*s],[hx-11*s,hy+12*s]]; c.save(); c.globalAlpha=.55; ink(c,v,true,null,1.2); hatch(c,v,2.6,.9,.7); c.restore(); ink(c,[[hx-11*s,top2+2*s],[hx+11*s,top2+2*s],[hx+6*s,top2-6*s],[hx-6*s,top2-6*s]],true,INK,1.4); break; }
+    case 'bun': ink(c,circ(hx+2*s,top2-3*s,5*s,10),true,INK,1.2); ink(c,[[hx-8*s,top2+3*s],[hx,top2-1*s],[hx+8*s,top2+3*s]],false,null,2.4); break;
+    case 'quiff': ink(c,[[hx-8*s,top2+3*s],[hx-6*s,top2-6*s],[hx+4*s,top2-10*s],[hx+12*s,top2-6*s],[hx+4*s,top2-3*s],[hx+8*s,top2+2*s]],true,INK,1.3); break;
+    case 'cap': ink(c,[[hx-8*s,top2+3*s],[hx-7*s,top2-5*s],[hx+7*s,top2-5*s],[hx+8*s,top2+3*s],[hx+14*s,top2+4*s]],true,INK,1.4); break;
+    case 'feather': ink(c,[[hx-14*s,top2+3*s],[hx+14*s,top2+3*s],[hx+7*s,top2-5*s],[hx-7*s,top2-5*s]],true,PAPER2,1.6); hatch(c,[[hx-7*s,top2+2*s],[hx+7*s,top2+2*s],[hx+7*s,top2-5*s],[hx-7*s,top2-5*s]],2.5,.8,.7);
+      ink(c,[[hx+4*s,top2-4*s],[hx+12*s,top2-22*s],[hx+16*s,top2-20*s],[hx+8*s,top2-4*s]],true,PAPER2,1.2); break;
+    case 'helmet': ink(c,[[hx-10*s,top2+4*s],[hx-8*s,top2-8*s],[hx-2*s,top2-16*s],[hx+2*s,top2-16*s],[hx+8*s,top2-8*s],[hx+10*s,top2+4*s]],true,INK,1.4); ink(c,circ(hx,top2-4*s,2*s,6),true,PAPER2,1); break;
+    case 'top': ink(c,[[hx-12*s,top2+3*s],[hx+12*s,top2+3*s]],false,null,2.6); ink(c,rect(hx-7*s,top2-14*s,14*s,16*s),true,INK,1.4); break;
+    case 'bowler': ink(c,[[hx-10*s,top2+3*s],[hx+10*s,top2+3*s]],false,null,2.4); ink(c,[[hx-7*s,top2+2*s],[hx-6*s,top2-5*s],[hx-2*s,top2-8*s],[hx+2*s,top2-8*s],[hx+6*s,top2-5*s],[hx+7*s,top2+2*s]],true,INK,1.3); break;
+    case 'army': ink(c,[[hx-9*s,top2+3*s],[hx-8*s,top2-6*s],[hx+9*s,top2-8*s],[hx+9*s,top2+3*s],[hx+14*s,top2+5*s]],true,INK,1.3); c.fillStyle=PAPER2; c.beginPath(); c.arc(hx,top2-2*s,1.6*s,0,7); c.fill(); break;
+    case 'bald': ink(c,[[hx-9*s,hy-3*s],[hx-12*s,hy-7*s]],false,null,1.2); ink(c,[[hx+9*s,hy-3*s],[hx+12*s,hy-7*s]],false,null,1.2); ink(c,[[hx,top2],[hx+2*s,top2-5*s]],false,null,1); break;
+    case 'tricorn': ink(c,[[hx-14*s,top2+2*s],[hx-6*s,top2-9*s],[hx,top2-4*s],[hx+6*s,top2-9*s],[hx+14*s,top2+2*s],[hx,top2+5*s]],true,INK,1.4); break;
+    case 'beehive': ink(c,[[hx-8*s,top2+4*s],[hx-9*s,top2-8*s],[hx-4*s,top2-18*s],[hx+4*s,top2-18*s],[hx+9*s,top2-8*s],[hx+8*s,top2+4*s]],true,PAPER2,1.4); hatch(c,[[hx-8*s,top2+3*s],[hx-9*s,top2-8*s],[hx-4*s,top2-17*s],[hx+4*s,top2-17*s],[hx+9*s,top2-8*s],[hx+8*s,top2+3*s]],2.4,0,.7); break;
+    case 'visor': ink(c,[[hx-9*s,top2+3*s],[hx+9*s,top2+3*s],[hx+15*s,top2+6*s],[hx-4*s,top2+6*s]],true,INK,1.2); ink(c,[[hx-9*s,top2+3*s],[hx-8*s,top2-1*s],[hx+8*s,top2-1*s],[hx+9*s,top2+3*s]],false,null,1.2); break;
+    case 'tiara': ink(c,[[hx-8*s,top2+2*s],[hx-6*s,top2-6*s],[hx-3*s,top2-1*s],[hx,top2-9*s],[hx+3*s,top2-1*s],[hx+6*s,top2-6*s],[hx+8*s,top2+2*s]],true,PAPER2,1.3); break;
+    case 'turban': ink(c,[[hx-10*s,top2+4*s],[hx-11*s,top2-5*s],[hx-4*s,top2-11*s],[hx+5*s,top2-11*s],[hx+11*s,top2-5*s],[hx+10*s,top2+4*s]],true,PAPER2,1.4); hatch(c,[[hx-10*s,top2+3*s],[hx-11*s,top2-5*s],[hx-4*s,top2-10*s],[hx+5*s,top2-10*s],[hx+11*s,top2-5*s],[hx+10*s,top2+3*s]],3,-.5,.8); ink(c,circ(hx,top2-4*s,2.2*s,8),true,INK,1); break;
+    case 'fedora': ink(c,[[hx-13*s,top2+3*s],[hx+13*s,top2+3*s]],false,null,2.6); ink(c,[[hx-7*s,top2+2*s],[hx-6*s,top2-7*s],[hx,top2-4*s],[hx+6*s,top2-7*s],[hx+7*s,top2+2*s]],true,INK,1.4); if(o.hat==='fedora'){ c.fillStyle=INK; c.fillRect(hx-6*s,hy-3*s,12*s,3*s); } else { c.fillStyle=PAPER2; c.fillRect(hx+1*s,top2-3*s,6*s,3*s); } break;
+  } }
+function drawRumour(c,x,y,t,o={}){ const sq=o.sq||0, w=19*(1+sq*.25), h=14*(1-sq*.25); c.save(); c.translate(x,y); c.rotate(Math.sin(t*3)*.08+(o.tilt||0));
+  const p=[]; for(let i=0;i<16;i++){ const a=i/16*Math.PI*2; p.push([Math.cos(a)*w*(1+Math.sin(a*3+t*6)*.03),Math.sin(a)*h]); } p.splice(5,0,[2,h+9],[-4,h-1]);
+  R=rng((t*7|0)+3); J=.8; path(c,p,true); c.fillStyle=RED; c.fill(); dots(c,p.filter(q=>q[1]>2).length>3?[[-w,3],[w,3],[w*.7,h],[-w*.7,h]]:p,RDOTS); ink(c,p,true,null,2);
+  const lx=o.lx||0; for(const ex of [-6,6]){ c.fillStyle=PAPER2; c.beginPath(); c.ellipse(ex,-2,4.4,o.shock?5.6:4.8,0,0,7); c.fill(); c.strokeStyle=INK; c.lineWidth=1.3; c.stroke(); c.fillStyle=INK; c.beginPath(); c.arc(ex+lx*2,-1,2,0,7); c.fill(); }
+  c.strokeStyle=INK; c.lineWidth=1.6; c.beginPath(); if(o.shock){ c.ellipse(0,7,2.5,3,0,0,7); } else c.arc(0,5,4,.2,Math.PI-.2); c.stroke();
+  if(o.legs){ ink(c,[[-5,h],[-7,h+8]],false,null,1.6); ink(c,[[5,h],[7,h+8]],false,null,1.6); } c.restore(); J=1.1; }
+// a speech bubble; words is a list of [text, isRed]
+function bubble(c,x,y,wds,o={}){ const sz=o.sz||13; c.font=(o.it?'italic ':'')+(o.b?'bold ':'')+sz+'px Georgia,serif'; const maxW=o.maxW||250, sp=c.measureText(' ').width; const lines=[[]]; let lw=0; const ww=[];
+  for(const [t,r] of wds){ const m=c.measureText(t).width; if(lw+m>maxW&&lines[lines.length-1].length){ lines.push([]); lw=0; } lines[lines.length-1].push([t,r,m]); lw+=m+sp; }
+  const lh=sz*1.25, bw=Math.min(maxW,Math.max(...lines.map(l=>l.reduce((a,w)=>a+w[2]+sp,-sp))))+20, bh=lines.length*lh+12;
+  let bx=Math.max(8+bw/2,Math.min(W-8-bw/2,x)), by=y-bh-14, below=false; if(by<94){ by=(o.footY||y)+16; below=true; }
+  R=rng((o.seed||1)+((performance.now()/140)|0)); J=.7; const b=rect(bx-bw/2,by,bw,bh); const tail=below?[[x-6,by],[x,by-12],[x+6,by]]:[[x-6,by+bh],[x,by+bh+12],[x+6,by+bh]];
+  c.save(); if(o.alpha!=null) c.globalAlpha=o.alpha; c.fillStyle='rgba(29,26,23,.85)'; c.fillRect(bx-bw/2+4,by+4,bw,bh); path(c,b,true); c.fillStyle=o.bg||PAPER2; c.fill(); path(c,tail,true); c.fill(); ink(c,b,true,null,1.6); ink(c,tail,false,null,1.6); c.fillStyle=o.bg||PAPER2; c.fillRect(tail[0][0]+1.5,below?by-1:by+bh-2.5,9,4);
+  c.textBaseline='middle'; c.textAlign='left'; lines.forEach((l,i)=>{ let tx=bx-(l.reduce((a,w)=>a+w[2]+sp,-sp))/2; for(const [t,r,m] of l){ c.fillStyle=r?RED:(o.col||INK); c.fillText(t,tx,by+8+lh*(i+.5)); tx+=m+sp; } }); c.restore(); J=1.1; }
+
+// ---------------------------------------------------------------- game state
+let G=null, VIS={}, RM={x:480,y:300}, FX=[], Q=[], busy=0, T=0, idleT=3, hover=null, selI=0, mode='title', ovSel=0;
+const SAVE=(()=>{ try{ return JSON.parse(localStorage.getItem('rumour2')||'{}'); }catch(e){ return {}; } })(); function save(){ try{ localStorage.setItem('rumour2',JSON.stringify(SAVE)); }catch(e){} }
+const ids=()=>Object.keys(G.L.who);
+function slot(id,h){ const p=placeOf(G.L,id,h), m=ids().filter(k=>placeOf(G.L,k,h)===p), i=m.indexOf(id), n=m.length, g=GP[p], spc=n>4?29:34; return [g[0]+(i-(n-1)/2)*spc,g[1]+(i%2)*5]; }
+function at(t,fn){ Q.push({t:T+t,fn}); }
+function reachable(){ return G&&!G.over&&G.h<G.L.hours?reach(G.L,G.c,G.h):[]; }
+function unlocked(i){ if(i===0) return true; return !!SAVE[LEVELS[i-1].id]; }
+function knownGossips(){ const k=new Set(['crumb','tom','pip','dimble']); LEVELS.forEach((L,i)=>{ if(SAVE[L.id]) (L.newc||[]).forEach(c=>k.add(c)); if(SAVE[L.id]&&i<LEVELS.length-1) (LEVELS[i+1].newc||[]).forEach(c=>k.add(c)); }); return [...k]; }
+function makeFree(){ const g=knownGossips().sort(()=>Math.random()-.5).slice(0,10); const PL=Object.keys(PLACES); const who={};
+  g.forEach(id=>{ const hm=CAST[id].home; who[id]=[]; for(let h=0;h<=12;h++) who[id].push(Math.random()<.5?hm:(Math.random()<.45?'square':PL[Math.random()*8|0])); });
+  // make sure the first gossip always has company at 8am
+  const st=clone(FREE_STARTS[Math.random()*FREE_STARTS.length|0]); who[g[1]][0]=who[g[0]][0];
+  return {id:'free',free:true,title:'Free Gossip',ch:-1,intro:'No goal. No rules. Twelve hours and everyone you\'ve met so far. Make the most ridiculous front page the Pinecrest Gazette has ever printed — then press "Print it!".',
+    start:st,truth:null,target:null,first:g[0],hours:12,who,hint:{preview:1,n:0},newc:[],tags:['village','fete','post','ghost','press'][Math.random()*5|0]}; }
+function startLevel(i){ const L=i==='free'?makeFree():LEVELS[i]; setTags(L.tags); G={L,li:i,c:L.first,h:0,S:clone(L.start),prev:clone(L.start),jumps:0,hist:[],chain:[{who:L.first,S:clone(L.start),note:L.truth?'heard it garbled':L.first===L.target?'heard it first':'saw it happen'}],over:false,last:L.first,hintsLeft:L.hint.n,hintTxt:null,doomed:false};
+  VIS={}; ids().forEach(id=>{ const [x,y]=slot(id,0); VIS[id]={x,y,fx:x,fy:y,tx:x,ty:y,t0:-9,talk:0,arms:0,shock:0,bub:null}; }); const v=VIS[G.c]; RM={x:v.x,y:v.y-62,sq:0}; FX=[]; Q=[]; busy=0; selI=0;
+  const li=typeof i==='number'?i:-1; $('iCh').textContent=L.free?'Free play':'Chapter '+(L.ch+1)+' · '+CHAPTERS[L.ch].name+' · story '+(LEVELS.filter((l,k)=>l.ch===L.ch&&k<=li).length)+' of 5';
+  $('iT').textContent=L.title; $('iB').textContent=L.intro;
+  $('iG').innerHTML=L.free?'Starts as: “'+text(L.start)+'”':(L.truth?'<span style="color:var(--ink);font-weight:normal;font-size:.8em">What you heard: “'+text(L.start)+'”</span><br>':'')+'Get <u>'+CAST[L.target].name+'</u> to hear:<br>“'+text(L.goal)+'”';
+  const n=$('iN'); n.innerHTML=''; (L.newc||[]).forEach(id=>{ const C=CAST[id], Hb=HABITS[C.habit]; const d=document.createElement('div'); d.className='nc'; const pc=document.createElement('canvas'); pc.width=84; pc.height=108; d.appendChild(pc); const t=document.createElement('div'); t.innerHTML=`<span style="font-size:.75em;letter-spacing:.2em;color:var(--fade)">NEW GOSSIP</span><b>${C.name}, ${C.job}</b><em>${Hb.icon} ${Hb.name}.</em> ${Hb.desc}`; d.appendChild(t); n.appendChild(d);
+    const g=pc.getContext('2d'); g.scale(2,2); R=rng(5); J=.8; drawPerson(g,21,50,id,{s:.95}); J=1.1; });
+  const hn=L.hint; $('iH').textContent=L.free?'':hn.path?'Tutorial: on. Follow the black notes.':hn.n>=9?'Point at people to preview what they\'d say. Hints: unlimited.':hn.preview?`Point at people to preview what they'd say. Hints: ${hn.n}.`:hn.n?`No previews any more — read their habits. Hints: ${hn.n}.`:'No previews. No hints. You\'re on your own.';
+  $('bPrint').style.display=L.free?'':'none'; startTut(L); show('intro'); hud(); sfx('paper'); }
+function show(id){ $('hud').style.visibility=G?'visible':'hidden'; ['title','intro','paper'].forEach(k=>$(k).classList.toggle('on',k===id)); mode=id||'play'; ovSel=0; markSel(); if(!id) musicDuck(false); }
+function changed(a,b){ const s=new Set(); for(const k of ['s','v','o']) if(JSON.stringify(a[k])!==JSON.stringify(b[k])) s.add(k); if(a.t!==b.t) s.add('t'); return s; }
+function redWords(S,P){ const ch=P?changed(S,P):new Set(); return words(S).map(([w,sl])=>[w,ch.has(sl)]); }
+function absurd(S,L){ const ch=changed(S,L.start); let a=ch.size*14+S.t*11+(S.o.q===99?16:S.o.q>1?6:0)+(S.s.q>1?10:0)+S.v.i*4+(S.v.c!=='eat'?10:0); return Math.min(100,a); }
+const ABS=['Barely a rumour','Mildly spicy','Pub talk','Front page','Village legend','Banned in three counties'];
+// the cheapest way forward from where we are now (for hints and the "doomed" warning)
+function nowLevel(){ const L=G.L, who={}; for(const id in L.who) who[id]=L.who[id].slice(G.h); return Object.assign({},L,{first:G.c,start:G.S,hours:L.hours-G.h,who}); }
+function nextStep(){ if(G.L.free||G.over) return null; const p=solution(nowLevel()); return p===null?false:p[0]?{id:p[0][0],h:p[0][1]+G.h}:false; }
+function stepText(st){ if(!st) return '<b>This rumour can\'t work any more.</b> Rewind!'; const pl=PLACES[placeOf(G.L,st.id,st.h)].name, nm=CAST[st.id].name; const isT=st.id===G.L.target;
+  return (st.h>G.h?`Wait until <b>${HOURS[st.h]}</b>, then `:'Now ')+(isT?`deliver it to <b>${nm}</b>`:`pass it to <b>${nm}</b>`)+` (at the ${pl}).`; }
+function hud(){ if(!G) return; const L=G.L, ch=changed(G.S,G.prev); $('sent').innerHTML=words(G.S).map(([w,sl])=>`<span class="w${ch.has(sl)?' new':''}">${w}</span>`).join(' ')+'.';
+  if(L.free){ const a=absurd(G.S,L); $('goal').innerHTML=`<b>FREE GOSSIP</b><div class="g">Absurdity ${a}%</div><div class="who">“${ABS[Math.min(5,a/18|0)]}”. Print it whenever you like.</div>`; }
+  else { const ok=key(G.S)===key(L.goal), tp=placeOf(L,L.target,G.h); $('goal').innerHTML=`<b>GET THIS TO ${CAST[L.target].name.toUpperCase()}</b><div class="g">“${text(L.goal)}”</div><div class="who">${ok?'<span style="color:var(--red);font-weight:bold">✓ The rumour is PERFECT. Deliver it!</span>':'Not right yet.'} ${G.c===L.target?CAST[L.target].name+' has it right now.':CAST[L.target].name+' is at the '+PLACES[tp].name+' now.'}</div>`; }
+  $('hr').textContent=HOURS[Math.min(G.h,HOURS.length-1)]; $('left').textContent=`${Math.max(0,L.hours-G.h)} hours left · ${G.jumps} jumps${L.par?` (par ${L.par})`:''}`;
+  const r=reachable(), cn=CAST[G.c].name, pl=PLACES[placeOf(L,G.c,G.h)].name; let tip;
+  if(G.over||mode==='intro'||L.tutorial) tip=''; else if(L.hint.path){ tip=(G.jumps===0&&L.tip?L.tip+'<br>':'')+'<span style="color:var(--red)">☞</span> '+stepText(nextStep()); }
+  else if(G.hintTxt) tip='<span style="color:var(--red)">☞ Hint:</span> '+G.hintTxt;
+  else if(!r.length) tip=`The rumour is with <b>${cn}</b> at the ${pl}. Nobody else is here. <b>Wait</b> for someone to wander by.`;
+  else tip=`The rumour is with <b>${cn}</b> at the ${pl}. `+(L.hint.preview?'Point at someone nearby to see how they\'d retell it.':'Point at someone to read their habit.');
+  if(L.tip&&G.jumps===0&&!L.hint.path&&!G.hintTxt&&!G.over) tip=L.tip;
+  $('tip').innerHTML=tip; whoBar(); coachUpdate(); $('bUndo').style.opacity=G.hist.length?1:.4;
+  const hb=$('bHint'); hb.style.display=(!L.free&&!L.hint.path&&L.hint.n>0)?'':'none'; hb.innerHTML='Hint'+(L.hint.n<9?`<small>${G.hintsLeft} left</small>`:''); hb.style.opacity=G.hintsLeft>0&&!G.over?1:.4; card(); }
+function useHint(){ if(!G||G.over||busy||mode!=='play'||G.L.free||G.hintsLeft<=0) return; G.hintsLeft--; sfx('ding'); G.hintTxt=stepText(nextStep()); hud(); }
+function whoBar(){ const el=$('who'); if(!el) return; el.innerHTML=''; el.style.bottom=`calc(3% + ${$('tip').offsetHeight}px + .6em)`; if(!G||G.over||mode!=='play'){ return; } const r=reachable(); el.classList.toggle('busy',!!busy);
+  const lab=document.createElement('span'); lab.className='wl'; lab.textContent=r.length?'PASS IT TO:':'NOBODY NEARBY — WAIT AN HOUR'; el.appendChild(lab);
+  r.forEach(id=>{ const b=document.createElement('button'); const isT=id===G.L.target; b.className='pb'+(isT?' tg':'')+(hover===id?' on':''); b.dataset.id=id; b.innerHTML=`<i>${HABITS[CAST[id].habit].icon}</i>${isT?'Tell ':''}${CAST[id].name}`;
+    b.onmouseenter=()=>{ hover=id; card(); sfx('tick'); }; b.onmouseleave=()=>{ if(hover===id){ hover=null; card(); } };
+    b.onclick=()=>{ wake(); hover=null; jump(id); }; el.appendChild(b); }); }
+function card(){ const el=$('card'); const r=reachable(); const id=hover; if(!id||!G||mode!=='play'||!VIS[id]){ el.style.display='none'; return; }
+  const C=CAST[id], Hb=HABITS[C.habit], v=VIS[id], can=r.includes(id), L=G.L; let h=`<div class="n">${C.name}</div><div class="j">${C.job}</div><div class="h"><i>${Hb.icon}</i><b>${Hb.name}.</b> ${Hb.desc}</div>`;
+  if(id===G.c) h+=`<div class="h">The rumour is here right now.</div>`;
+  else if(id===L.target){ const ok=key(G.S)===key(L.goal); h+=`<div class="h">${can?(ok?'<b style="color:var(--red)">✓ EXACTLY right. Tell them!</b>':'✗ Not yet. If they hear it wrong, it\'s over.'):'Not here right now.'}</div>`; }
+  else if(can&&(L.hint.preview||L.free)){ const n=retell(L,id,G.S); h+=`<div class="h">Would tell it as:<br><b>“${redWords(n,G.S).map(([w,r])=>r?`<span style="color:var(--red)">${w}</span>`:w).join(' ')}.”</b></div>`; }
+  else if(can) h+=`<div class="h" style="color:var(--fade)">Close enough to hear. (No previews in this chapter — work it out!)</div>`;
+  else h+=`<div class="h" style="color:var(--fade)">At the ${PLACES[placeOf(L,id,G.h)].name}. Too far away to hear.</div>`;
+  el.innerHTML=h; el.style.display='block'; const left=v.x/W*100, top=v.y/H*100; el.style.left=(left>55?left-27:left+3)+'%'; el.style.top=Math.min(58,Math.max(18,top-32))+'%'; }
+
+// ---------------------------------------------------------------- actions
+function pushHist(){ G.hist.push(JSON.stringify({c:G.c,h:G.h,S:G.S,prev:G.prev,jumps:G.jumps,chain:G.chain,last:G.last})); }
+function headPos(id){ const v=VIS[id], L=LOOK[id]; return [v.x+(L.slouch?3:0),v.y-40*L.h-14]; }
+function jump(id){ if(busy||!G||G.over||mode!=='play') return; const r=reachable(); if(!r.includes(id)){ if(id!==G.c){ sfx('nope'); toast(G.h>=G.L.hours?'The village has gone to bed.':CAST[id].name+' is too far away.'); } return; }
+  pushHist(); busy=1; hover=null; G.hintTxt=null; whoBar(); card(); coachUpdate(); const from=[RM.x,RM.y], to=headPos(id); to[1]-=18; sfx('whoosh'); RM.fly={from,to,t0:T,d:.5}; const L=G.L; const was=G.S;
+  at(.5,()=>{ RM.fly=null; RM.sq=1; sfx('pop'); burst(to[0],to[1],8);
+    if(id===L.target) return deliver(id);
+    const C=CAST[id], v=VIS[id], gl=C.gasp[(G.jumps+G.h)%C.gasp.length]; v.shock=1; v.arms=1; gasp(C.voice); v.bub={w:gl.split(' ').map(t=>[t,0]),t:T,d:1.0,it:1,b:1};
+    if(id==='pip'||id==='barnaby') at(.3,()=>laugh(C.voice)); if(id==='tom') at(.25,()=>sfx('boing'));
+    at(.85,()=>{ v.shock=0; v.arms=0; const nS=retell(L,id,was); G.prev=was; G.S=nS; G.c=id; G.last=id; G.jumps++; G.chain.push({who:id,S:clone(nS)}); const ch=changed(nS,was);
+      const d=babble(text(nS),C.voice); v.talkUntil=T+Math.max(.8,d); v.bub={w:redWords(nS,was),t:T,d:3.2,main:1}; sfx('scribble');
+      if(ch.size){ stamp(v.x,v.y-70,HABITS[C.habit].icon+' '+HABITS[C.habit].name.toUpperCase()+'!'); } else stamp(v.x,v.y-70,'no change!',1);
+      hud(); at(Math.min(1.3,Math.max(.6,d*.6)),()=>tick()); }); }); }
+function wait(){ if(busy||!G||G.over||mode!=='play') return; pushHist(); busy=1; whoBar(); sfx('click'); const v=VIS[G.c]; const C=CAST[G.c]; v.bub={w:[['*twiddles',0],['thumbs*',0]],t:T,d:.8,it:1}; at(.25,()=>tick()); }
+function tick(){ const L=G.L; G.h++; ids().forEach(id=>{ const v=VIS[id], [x,y]=slot(id,Math.min(G.h,L.hours)); if(Math.abs(x-v.x)+Math.abs(y-v.y)>1){ v.fx=v.x; v.fy=v.y; v.tx=x; v.ty=y; v.t0=T; } });
+  sfx('bell',{hi:G.h===4||G.h===16}); hud(); at(.75,()=>{ busy=0; if(G.h>=L.hours&&!G.over) endDay();
+    else if(!L.free&&L.hint.n>0&&!G.over){ const d=nextStep()===false; if(d&&!G.doomed) toast('Hmm. This can\'t reach the goal any more. Rewind?'); G.doomed=d; } hud(); }); }
+function undo(){ if(busy||!G||!G.hist.length) return; if(mode==='paper') show(null); const s=JSON.parse(G.hist.pop()); Object.assign(G,s); G.over=false; ids().forEach(id=>{ const [x,y]=slot(id,G.h); const v=VIS[id]; v.fx=v.x; v.fy=v.y; v.tx=x; v.ty=y; v.t0=T; v.bub=null; v.shock=0; v.arms=0; });
+  sfx('whoosh'); sfx('paper'); busy=1; at(.6,()=>{ busy=0; hud(); }); hud(); }
+function deliver(id){ const L=G.L, ok=key(G.S)===key(L.goal), C=CAST[id], v=VIS[id]; G.over=true; G.jumps++; G.chain.push({who:id,S:clone(G.S),heard:1}); G.last=id; hud();
+  v.shock=1; v.arms=1; gasp(C.voice); const line=ok?WINLINE[id][G.jumps%WINLINE[id].length]:FAILLINE[id][G.jumps%FAILLINE[id].length];
+  v.bub={w:redWords(G.S,null).map(w=>[w[0],1]),t:T,d:1.5,main:1};
+  at(1.3,()=>{ babble(line,C.voice); v.talkUntil=T+1; v.bub={w:line.split(' ').map(t=>[t,0]),t:T,d:3,b:1}; v.shock=ok?1:0; v.arms=ok?1:0;
+    if(ok){ crowd('ooh'); ids().forEach(k=>{ if(k!==id){ VIS[k].shock=1; VIS[k].arms=1; } }); at(.9,()=>sfx('fanfare')); at(.8,()=>{ for(let i=0;i<4;i++) at(i*.12,()=>burst(v.x,v.y-60,14)); });
+      const st=G.jumps<=L.par?3:G.jumps<=L.par+2?2:1; G.stars=st; const sv=SAVE[L.id]||0; if(st>sv){ SAVE[L.id]=st; save(); } at(2.6,()=>paper('win')); }
+    else { crowd('aww'); at(.9,()=>sfx('trombone')); at(3,()=>paper('fail')); } busy=0; }); }
+function endDay(){ G.over=true; if(G.L.free) return paper('free'); sfx('bell'); at(.6,()=>sfx('trombone')); ids().forEach(k=>VIS[k].bub={w:[['*yawn*',0]],t:T,d:2,it:1}); at(2.2,()=>paper('day')); }
+function printFree(){ if(busy||!G||!G.L.free||mode!=='play') return; G.over=true; paper('free'); }
+function burst(x,y,n){ for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, s=60+Math.random()*120; FX.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,t:T,d:.6+Math.random()*.4,k:'dot'}); } }
+function stamp(x,y,t,grey){ FX.push({x,y,t:T,d:1.6,k:'stamp',txt:t,grey}); }
+function toast(t){ const el=$('toast'); el.textContent=t; el.style.display='block'; clearTimeout(toast.h); toast.h=setTimeout(()=>el.style.display='none',1500); }
+
+// ---------------------------------------------------------------- the newspaper
+const NOUNLINE={donkey:'Donkey refuses to comment, eats notepad.',monkey:'Monkey last seen wearing a small hat.',marrow:'Marrow competition cancelled. Marrow devastated.',arrow:'Archery club "regrets nothing".',sparrow:'Bird society issues angry tweet.',jam:'Jam "set, but emotionally unset".',ham:'Ham declines interview.',lamb:'Lamb "mostly fine", says lamb.',llama:'Llama spits at reporter. Twice.',pyjama:'Pyjamas "had it coming".',sock:'Sock\'s partner still missing.',clock:'Clock "just wanted time to itself".',rock:'Rock remains a rock.',ghost:'Ghost "not even scary", say children.',toast:'Toast "buttered up for the occasion".',host:'Party host cancels all future parties.',skull:'Skull "keeping a brave face".',gull:'Gull steals reporter\'s chips.',bull:'China shop "on high alert".',duchess:'Palace: "Her Grace is having a lie down."',constable:'Police station "closed for embarrassment".',vicar:'Vicar\'s sermon this Sunday: "Mind Your Own Business".',butler:'Butler "did not do it, for once".',captain:'Captain goes down with ship, out of shame.',goat:'Goat declines to comment, eats microphone.',cake:'Baker: "It was a lovely cake. It had a family."',snake:'Snake\'s lawyer calls story "hissterical".',steak:'Local butcher "deeply uncomfortable".',coat:'Tailor insists coat is "just a coat".',boat:'Harbourmaster demands boat back.',
+  pie:'Pie "had it coming", say neighbours.',spy:'Spy "definitely not a spy", says spy.',cat:'Cat unbothered. Cat is always unbothered.',hat:'Hat shop closes "until things calm down".',bat:'Bat denies everything, hangs up.',bun:'Buns now sold with a warning label.',nun:'Convent issues strongly worded leaflet.',
+  mayor:'Mayor\'s office: "The mayor has never seen a cake."',priest:'Church bells ring "purely out of embarrassment".',baker:'Bakery closed. Sign reads "NOT TODAY".',goose:'Goose remains a menace.',moose:'Nobody knows how the moose got here.',pig:'Pig "living its best life".',wig:'Wig found. Owner not.',fig:'Fig, frankly, irrelevant.'};
+const TAGLINE={village:[null,'Experts agree it was "extremely on purpose".','Police "involved, but mainly curious".','Mourners call it "the best funeral yet".'],
+  fete:[null,'Cake tent closed "for forensic reasons".','Brass band "played on, out of fear".','Duchess "has seen things no duchess should see".'],
+  post:[null,'Royal Mail: "We deliver anything. ANYTHING."','Love letter "smelled faintly of goat".','Codebreakers called in. Codebreakers also confused.'],
+  ghost:[null,'Church clock struck thirteen "just to be dramatic".','Graveyard residents "unavailable for comment".','Exorcist booked. Exorcist cancelled. Exorcist hiding.'],
+  press:[null,'Radio presenter "has not stopped screaming".','Whole town "saw it, wishes it hadn\'t".','Video reaches 4 million views. Pinecrest population: 212.']};
+function subheads(S,L){ const out=[]; const add=t=>t&&!out.includes(t)&&out.push(t);
+  add((TAGLINE[L.tags]||TAGLINE.village)[S.t]); if(S.v.c==='fight'&&S.v.i>=3) add('Neighbours "picking sides, mostly the goat\'s".'); if(S.s.q>1) add('Census office "cannot keep up".');
+  if(S.v.c==='love'&&S.v.i>=3) add('Wedding registry includes "a lot of hay".'); if(S.v.c==='eat'&&S.v.i>=4) add('Doctors baffled. Also hungry.'); if(S.o.q===99) add('Town now completely out of '+(PLURAL[S.o.n]||S.o.n+'s')+'.');
+  add(NOUNLINE[S.s.n]); add(NOUNLINE[S.o.n]); add('Mrs. Crumb: "I said it first."'); add('Weather: overcast, with a chance of gossip.'); return out.slice(0,2); }
+function fitText(c,t,maxW,maxH,big,font){ let sz=big; let lines; for(;sz>16;sz-=2){ c.font=font.replace('#',sz); lines=[]; let cur=''; for(const w of t.split(' ')){ const tt=cur?cur+' '+w:w; if(c.measureText(tt).width>maxW&&cur){ lines.push(cur); cur=w; } else cur=tt; } lines.push(cur); if(lines.length*sz*1.02<=maxH) break; } return {sz,lines}; }
+function wrapIn(c,t,x,y,maxW,lh){ let cur='', yy=y; for(const w of t.split(' ')){ const tt=cur?cur+' '+w:w; if(c.measureText(tt).width>maxW&&cur){ c.fillText(cur,x,yy); yy+=lh; cur=w; } else cur=tt; } c.fillText(cur,x,yy); return yy+lh; }
+function paper(kind){ const c=$('pcv').getContext('2d'), L=G.L, S=G.S; R=rng(G.jumps*7+G.h); J=1.1; paperTex(c,920,600,G.jumps+3); c.fillStyle='rgba(246,239,221,.55)'; c.fillRect(0,0,920,600);
+  label(c,'THE PINECREST GAZETTE',460,48,46,{b:1}); c.fillStyle=INK; c.fillRect(30,78,860,3); c.fillRect(30,84,860,1); label(c,'Vol. CCXII · No. 615 · Price: one egg · “Mostly True Since 1832” · Weather: gossipy',460,96,12,{it:1}); c.fillRect(30,106,860,1);
+  let head=text(S).replace(/\.$/,'').toUpperCase(), kick='BREAKING', q=null, qwho=null;
+  if(kind==='day'){ head='NOTHING HAPPENED IN PINECREST TODAY'; kick='SLOW NEWS DAY'; q='It was right there with '+CAST[G.c].name+'. Then everyone went to bed.'; qwho='Our reporter, yawning'; }
+  else if(kind==='win'){ const w=WINLINE[L.target]; q=w[G.jumps%w.length]; qwho=CAST[L.target].name; }
+  else if(kind==='fail'){ const f=FAILLINE[L.target]; q=f[G.jumps%f.length]; qwho=CAST[L.target].name+', unimpressed'; kick='NOBODY CARES'; }
+  else { const lc=G.chain[G.chain.length-1].who; q=CAST[lc].gasp.length?CAST[lc].gasp[G.jumps%CAST[lc].gasp.length]:'No comment.'; qwho=CAST[lc].name; kick=ABS[Math.min(5,absurd(S,L)/18|0)].toUpperCase(); }
+  if(kind==='win'&&G.li===LEVELS.length-1) kick='THE BIGGEST STORY IN HISTORY · THE END'; label(c,'★ '+kick+' ★',460,124,13,{b:1,col:RED}); const ft=fitText(c,head,850,128,64,'900 #px Georgia,serif'); c.font='900 '+ft.sz+'px Georgia,serif'; c.textAlign='center'; c.textBaseline='top'; c.fillStyle=INK; ft.lines.forEach((l,i)=>c.fillText(l,460,138+i*ft.sz*1.02));
+  const y0=138+ft.lines.length*ft.sz*1.02+10; c.fillRect(30,y0,860,1.5);
+  // the "photograph"
+  const ph=rect(34,y0+14,400,Math.min(250,560-y0-60)); const phH=ph[2][1]-ph[0][1]; c.save(); c.fillStyle='#ece2c9'; c.fillRect(34,y0+14,400,phH); c.restore(); dots(c,ph,DOTS); c.save(); c.globalAlpha=.6; c.fillStyle='#ece2c9'; c.fillRect(34,y0+14,400,phH); c.restore();
+  const cy=y0+14+phH*.62; if(kind==='day'){ drawPerson(c,234,cy+40,G.c,{s:2.2}); bubbleDraw(c,234,cy-60,'Zzz'); } else { scene(c,S,234,cy); } ink(c,ph,true,null,2.4);
+  label(c,'Artist\'s impression. The artist has been let go.',234,y0+14+phH+14,11,{it:1});
+  // stamp
+  c.save(); c.translate(130,y0+44); c.rotate(-.18); c.globalAlpha=.85; const stp=kind==='win'?'CONFIRMED!':kind==='fail'?'UNVERIFIED':kind==='day'?'BORING':'100% TRUE*'; c.font='900 30px Georgia,serif'; const sw=c.measureText(stp).width+24; c.strokeStyle=RED; c.lineWidth=4; c.strokeRect(-sw/2,-22,sw,44); c.fillStyle=RED; c.textAlign='center'; c.textBaseline='middle'; c.fillText(stp,0,1); c.restore();
+  // right column
+  const rx=460; let ry=y0+24; c.textAlign='left'; c.textBaseline='top'; c.fillStyle=INK; for(const s of subheads(S,L)){ c.font='bold 17px Georgia,serif'; ry=wrapIn(c,s,rx,ry,425,20)+4; }
+  if(q){ c.font='italic 16px Georgia,serif'; ry=wrapIn(c,'“'+q+'”',rx+10,ry+4,410,19); c.font='12px Georgia,serif'; c.fillText('— '+qwho,rx+20,ry); ry+=24; }
+  c.fillRect(rx,ry,425,1); ry+=8; c.font='bold 11px Georgia,serif'; c.fillText('HOW IT SPREAD',rx,ry); ry+=16; const ch=G.chain.slice(-7); if(G.chain.length>7){ c.font='italic 11px Georgia,serif'; c.fillText('...and earlier, '+(G.chain.length-7)+' more mouths...',rx,ry); ry+=14; }
+  ch.forEach((e,i)=>{ if(ry>560) return; const prev=G.chain[G.chain.indexOf(e)-1]; c.font='bold 12px Georgia,serif'; const nm=CAST[e.who].name+(e.note?' ('+e.note+')':e.heard?' (heard)':'')+': '; c.fillStyle=INK; c.fillText(nm,rx,ry); let tx=rx+c.measureText(nm).width;
+    c.font='12px Georgia,serif'; for(const [w,r] of redWords(e.S,prev?prev.S:null)){ const m=c.measureText(w+' ').width; if(tx+m>rx+425){ ry+=14; tx=rx+12; } c.fillStyle=r?RED:INK; c.fillText(w+' ',tx,ry); tx+=m; } ry+=17; });
+  // footer
+  c.fillStyle=INK; c.fillRect(30,568,860,1); c.textBaseline='middle'; let foot='Started as: “'+text(L.start)+'”';
+  if(kind==='win') foot+=`   ·   ${G.jumps} jumps (par ${L.par})   ·   `+'★'.repeat(G.stars)+'☆'.repeat(3-G.stars); else if(kind==='free') foot+='   ·   Absurdity: '+absurd(S,L)+'%'; foot+='   ·   #TheRumour';
+  label(c,foot,460,583,12,{it:1}); if(kind==='free') label(c,'*not true',880,560,9,{al:'right',it:1});
+  // buttons
+  const row=$('pRow'); row.innerHTML=''; const B=(t,f,red)=>{ const b=document.createElement('button'); b.className='btn'+(red?' red':''); b.textContent=t; b.onclick=()=>{ sfx('click'); f(); }; row.appendChild(b); };
+  const next=typeof G.li==='number'?LEVELS[G.li+1]:null; if(kind==='win'&&next) B('Next story ▶',()=>startLevel(G.li+1),1); if(kind==='win'&&!next&&G.li===LEVELS.length-1) B('Free Gossip ▶',()=>startLevel('free'),1); B('Share the news',share,kind!=='win'||!next); B('Save picture',savePic); if(kind!=='win') B('Rewind',()=>{ show(null); undo(); }); B('Try again',()=>startLevel(G.li)); B('Menu',menu);
+  musicDuck(true); sfx('press'); at(.5,()=>sfx('paper')); show('paper'); $('pcv').animate([{transform:'rotate(-540deg) scale(.05)'},{transform:'rotate(-1.5deg) scale(1)'}],{duration:700,easing:'cubic-bezier(.2,.9,.3,1.1)'}); }
+function bubbleDraw(c,x,y,t){ bubble(c,x,y,[[t,0]],{sz:28,b:1}); }
+// the illustration: who did what to whom, in ink
+function scene(c,S,x,y){ const many=(n,q,px,py,s)=>{ const k=q===1?1:q===3?3:q===12?4:5; for(let i=0;i<k;i++){ const dx=(i-(k-1)/2)*(k>1?44*s:0), dy=(i%2)*10*s; doodle(c,n,px+dx,py+dy,s*(k>1?.7:1)); } if(q===99) label(c,'×99',px+60*s,py-60*s,20*s,{b:1,col:RED}); };
+  many(S.s.n,S.s.q,x-110,y,1.5); many(S.o.n,S.o.q,x+110,y,1.5);
+  if(S.v.c==='love'){ const hs=10+S.v.i*4; c.save(); c.translate(x,y-50); c.fillStyle=RED; c.beginPath(); c.moveTo(0,hs*.9); c.bezierCurveTo(-hs*1.6,-hs*.2,-hs*.7,-hs*1.4,0,-hs*.5); c.bezierCurveTo(hs*.7,-hs*1.4,hs*1.6,-hs*.2,0,hs*.9); c.fill(); c.strokeStyle=INK; c.lineWidth=2; c.stroke(); c.restore(); if(S.v.i>=3) label(c,S.v.i===4?'ELOPED!':'ENGAGED!',x,y-90,14,{b:1,col:RED}); }
+  else { const r=12+S.v.i*5; const p=[]; for(let i=0;i<16;i++){ const a=i/16*Math.PI*2; p.push([x+Math.cos(a)*r*(i%2?.55:1.1),y-50+Math.sin(a)*r*(i%2?.55:1)]); } ink(c,p,true,RED,2); label(c,['sniff','lick','CHOMP','GULP','GLOMP!'][S.v.i],x,y-50,9+S.v.i*2,{b:1,col:PAPER2}); }
+  if(S.t>=2){ drawPerson(c,x+180,y+40,'constable',{s:.9,shock:1,arms:1}); } if(S.t===3) label(c,'R.I.P.',x-170,y+40,14,{b:1}); }
+const ROLEHAT={mayor:'top',priest:'priest',baker:'chef',teacher:'bun',widow:'veil',postman:'cap',constable:'helmet',spy:'fedora',nun:'veil',duchess:'tiara',vicar:'priest',captain:'army',butler:'bowler'};
+function doodle(c,n,x,y,s){ c.save(); c.translate(x,y); c.scale(s,s); const k=(a)=>ink(c,a,true,PAPER2,2);
+  if(ROLEHAT[n]){ const idm={baker:'crumb',priest:'dimble',vicar:'dimble',teacher:'primm',widow:'gloom',postman:'percy',constable:'constable',duchess:'duchess',captain:'bluster',butler:'snide'}; drawPerson(c,0,30,idm[n]||'x',{s:1.6,hat:ROLEHAT[n],shock:1}); if(n==='mayor'){ ink(c,[[-12,-24],[12,0]],false,null,4); } c.restore(); return; }
+  switch(n){
+    case 'goat': k([[-26,-14],[18,-14],[22,4],[-24,4]]); for(const lx of [-20,-10,8,16]) ink(c,[[lx,4],[lx,22]],false,null,2.4); k([[16,-14],[34,-30],[42,-22],[26,-6]]); ink(c,[[32,-30],[26,-44]],false,null,2); ink(c,[[36,-28],[40,-44]],false,null,2); ink(c,[[38,-20],[40,-10]],false,null,2); c.fillStyle=INK; c.beginPath(); c.arc(34,-24,1.8,0,7); c.fill(); break;
+    case 'cake': k(rect(-26,-14,52,26)); k(rect(-18,-32,36,18)); for(const cx2 of [-8,0,8]){ ink(c,[[cx2,-32],[cx2,-42]],false,null,2); } hatch(c,rect(-26,-4,52,6),2,0,.8); break;
+    case 'snake': { const p=[]; for(let i=0;i<=20;i++){ const t=i/20; p.push([-40+t*76,Math.sin(t*Math.PI*2.5)*10]); } ink(c,p,false,null,7); c.strokeStyle=PAPER2; c.lineWidth=3; c.beginPath(); p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])); c.stroke(); k(circ(40,-4,7,10)); c.fillStyle=INK; c.beginPath(); c.arc(42,-6,1.5,0,7); c.fill(); ink(c,[[46,-2],[54,0],[58,-3]],false,null,1.4); break; }
+    case 'steak': { const p=[[-30,-6],[-16,-20],[14,-22],[30,-8],[24,12],[-4,16],[-26,10]]; k(p); k(circ(-6,-2,8,10)); hatch(c,p,6,.4,.6); break; }
+    case 'coat': k([[-16,-34],[16,-34],[26,20],[-26,20]]); ink(c,[[0,-34],[0,20]],false,null,1.4); for(const by of [-20,-6,8]){ c.fillStyle=INK; c.beginPath(); c.arc(4,by,2,0,7); c.fill(); } break;
+    case 'boat': k([[-38,0],[38,0],[26,16],[-26,16]]); ink(c,[[0,0],[0,-44]],false,null,2.2); k([[2,-42],[30,-6],[2,-6]]); for(let i=0;i<3;i++) ink(c,[[-44+i*30,22],[-34+i*30,19],[-24+i*30,22]],false,null,1.2); break;
+    case 'pie': k([[-30,-4],[30,-4],[24,12],[-24,12]]); k([[-30,-4],[-20,-16],[20,-16],[30,-4]]); hatch(c,[[-28,-5],[-20,-15],[20,-15],[28,-5]],6,.9,1); hatch(c,[[-28,-5],[-20,-15],[20,-15],[28,-5]],6,-.9,1); break;
+    case 'cat': k([[-22,-8],[16,-8],[18,12],[-22,12]]); k(circ(20,-14,11,12)); k([[12,-22],[14,-34],[20,-24]]); k([[22,-24],[28,-34],[30,-20]]); ink(c,[[-22,0],[-36,-14],[-32,-24]],false,null,2.4); c.fillStyle=INK; c.beginPath(); c.arc(17,-15,1.6,0,7); c.arc(24,-15,1.6,0,7); c.fill(); break;
+    case 'hat': ink(c,[[-30,8],[30,8]],false,null,4); ink(c,rect(-18,-30,36,38),true,INK,2); break;
+    case 'bat': ink(c,[[0,-6],[-14,-16],[-36,-12],[-28,-4],[-20,2],[-10,-2],[0,6],[10,-2],[20,2],[28,-4],[36,-12],[14,-16]],true,INK,1.6); break;
+    case 'pig': k([[-24,-14],[20,-14],[24,10],[-24,10]]); k(circ(26,-6,6,10)); for(const lx of [-16,12]) ink(c,[[lx,10],[lx,20]],false,null,2.4); ink(c,[[-24,-4],[-32,-10],[-30,-2]],false,null,1.6); break;
+    case 'donkey': case 'monkey': case 'llama': case 'bull': case 'lamb': { const nk=n==='llama'?26:10; const bd=n==='lamb'?circ(0,-6,18,14):[[-24,-14],[18,-14],[22,4],[-24,4]]; k(bd); if(n==='lamb') hatch(c,bd,4,.6,.6); for(const lx of [-18,-8,8,15]) ink(c,[[lx,4],[lx,22]],false,null,2.4);
+      k([[14,-12],[20,-12-nk],[30,-14-nk],[34,-8-nk],[24,-4-nk],[22,-6]]); c.fillStyle=INK; c.beginPath(); c.arc(28,-10-nk,1.8,0,7); c.fill();
+      if(n==='donkey'){ k([[22,-16-nk],[20,-34-nk],[26,-18-nk]]); } if(n==='bull'){ ink(c,[[24,-16-nk],[18,-26-nk]],false,null,2.4); ink(c,[[30,-16-nk],[36,-26-nk]],false,null,2.4); }
+      if(n==='monkey'){ ink(c,[[-24,-8],[-36,-20],[-30,-30],[-24,-24]],false,null,2); } break; }
+    case 'marrow': { const p=[]; for(let i=0;i<16;i++){ const a=i/16*Math.PI*2; p.push([Math.cos(a)*34,Math.sin(a)*12]); } k(p); hatch(c,p,6,0,.6); ink(c,[[32,-2],[40,-8]],false,null,2.4); label(c,'1st',-4,0,10,{b:1}); break; }
+    case 'arrow': ink(c,[[-36,0],[30,0]],false,null,2.4); k([[30,-6],[42,0],[30,6]]); ink(c,[[-36,0],[-42,-7]],false,null,1.6); ink(c,[[-36,0],[-42,7]],false,null,1.6); break;
+    case 'sparrow': case 'gull': { const b=[[-16,0],[10,-4],[18,-12],[12,-18],[4,-14],[-6,-8]]; k(b); k([[-16,0],[-30,-4],[-26,4]]); k([[18,-14],[26,-12],[18,-10]]); ink(c,[[-4,-8],[-12,-24],[4,-10]],false,null,1.6); c.fillStyle=INK; c.beginPath(); c.arc(12,-14,1.5,0,7); c.fill(); break; }
+    case 'jam': k(rect(-16,-20,32,34)); k(rect(-18,-26,36,8)); hatch(c,rect(-16,-6,32,20),3,.8,.8); label(c,'JAM',0,-12,9,{b:1}); break;
+    case 'ham': { const p=[[-28,4],[-20,-14],[8,-18],[24,-6],[20,10],[-10,14]]; k(p); hatch(c,p,5,.5,.6); k(circ(28,-10,5,8)); break; }
+    case 'pyjama': k([[-22,-24],[22,-24],[30,-10],[18,-6],[18,24],[-18,24],[-18,-6],[-30,-10]]); for(let i=-1;i<=1;i++) ink(c,[[-18,i*10+4],[18,i*10+4]],false,null,1); break;
+    case 'sock': k([[-8,-30],[8,-30],[8,6],[20,10],[22,22],[-6,22],[-8,6]]); hatch(c,rect(-8,-30,16,8),2.5,0,.8); break;
+    case 'clock': k(circ(0,-6,22,16)); ink(c,[[0,-6],[0,-20]],false,null,2.2); ink(c,[[0,-6],[10,-2]],false,null,2.2); for(let i=0;i<12;i++){ const a=i/12*Math.PI*2; c.fillStyle=INK; c.fillRect(Math.cos(a)*17-1,-6+Math.sin(a)*17-1,2,2); } break;
+    case 'rock': { const p=[[-24,10],[-20,-8],[-4,-18],[16,-12],[24,6],[10,14]]; k(p); hatch(c,p,6,1,.6); break; }
+    case 'ghost': { const p=[[-18,16],[-18,-12],[-10,-26],[10,-26],[18,-12],[18,16],[12,10],[6,16],[0,10],[-6,16],[-12,10]]; k(p); c.fillStyle=INK; c.beginPath(); c.ellipse(-6,-12,3,4,0,0,7); c.ellipse(6,-12,3,4,0,0,7); c.ellipse(0,-2,3,4,0,0,7); c.fill(); break; }
+    case 'toast': k([[-20,18],[-20,-10],[-24,-18],[-14,-26],[14,-26],[24,-18],[20,-10],[20,18]]); hatch(c,rect(-16,-18,32,32),5,.8,.5); c.fillStyle=INK; c.beginPath(); c.arc(-7,-6,2,0,7); c.arc(7,-6,2,0,7); c.fill(); ink(c,[[-6,4],[0,7],[6,4]],false,null,1.4); break;
+    case 'skull': k([[-18,0],[-18,-18],[-8,-28],[8,-28],[18,-18],[18,0],[10,4],[10,12],[-10,12],[-10,4]]); c.fillStyle=INK; c.beginPath(); c.arc(-7,-12,5,0,7); c.arc(7,-12,5,0,7); c.fill(); for(let i=-1;i<=1;i++) ink(c,[[i*5,6],[i*5,12]],false,null,1); break;
+    case 'host': drawPerson(c,0,30,'x',{s:1.6,hat:'top',shock:1}); break;
+    case 'goose': case 'moose': { const b=[[-22,4],[14,4],[20,-8],[-16,-12]]; k(b); k([[14,-6],[16,-34],[24,-38],[28,-32],[22,-30],[20,-6]]); ink(c,[[-6,4],[-6,18]],false,null,2.2); ink(c,[[6,4],[6,18]],false,null,2.2); if(n==='moose'){ ink(c,[[22,-38],[14,-48],[30,-50]],false,null,2.2); } break; }
+    default: k(rect(-26,-26,52,46)); label(c,n.toUpperCase(),0,-3,12,{b:1}); }
+  c.restore(); }
+function shareText(){ const L=G.L; const h=text(G.S).replace(/\.$/,''); return `🗞️ BREAKING from Pinecrest: "${h}!" It started as "${text(L.start)}" — ${G.over&&key(G.S)===(L.goal&&key(L.goal))?`I did it in ${G.jumps} jumps.`:'I just passed it along.'} Can you spread a rumour better? #TheRumour`; }
+function share(){ const t=shareText(); $('pcv').toBlob(async b=>{ try{ const f=new File([b],'pinecrest_gazette.png',{type:'image/png'}); if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({text:t,files:[f]}); return; } if(navigator.share){ await navigator.share({text:t}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
+  try{ await navigator.clipboard.writeText(t); toast('Copied! Paste it anywhere. Save the picture too.'); }catch(e){ toast('Save the picture and share it!'); } }); }
+let DL=null; try{ if(window.claude&&window.claude.use) window.claude.use('downloads').then(d=>DL=d).catch(()=>{}); }catch(e){}
+function savePic(){ if(DL){ $('pcv').toBlob(async b=>{ try{ await DL.save({filename:'pinecrest_gazette.png',data:b}); toast('Saved!'); }catch(e){ toast('Not saved.'); } }); return; }
+  const a=document.createElement('a'); a.download='pinecrest_gazette.png'; a.href=$('pcv').toDataURL('image/png'); a.click(); toast('Saved!'); }
+function menu(){ G=null; buildLevels(); show('title'); musicDuck(false); }
+
+// ---------------------------------------------------------------- title screen
+function buildLevels(){ const el=$('levels'); el.innerHTML=''; CHAPTERS.forEach((Ch,ci)=>{ const row=document.createElement('div'); const first=LEVELS.findIndex(L=>L.ch===ci); row.className='chap'+(unlocked(first)?'':' lockc');
+    row.innerHTML=`<div class="cn"><b>${ci+1}. ${Ch.name}</b><i>${Ch.blurb}</i></div>`;
+    LEVELS.forEach((L,i)=>{ if(L.ch!==ci) return; const st=SAVE[L.id]||0, lock=!unlocked(i); const d=document.createElement('div'); d.className='lv'+(lock?' lock':''); d.dataset.i=i;
+      d.innerHTML=`<span class="st">${lock?'':'★'.repeat(st)+'☆'.repeat(3-st)}</span><span class="no">${ci+1}-${LEVELS.filter((l,k)=>l.ch===ci&&k<=i).length}</span><b>${lock?'? ? ?':L.title}</b>`;
+      d.onclick=()=>{ if(lock){ sfx('nope'); toast('Finish the story before this one.'); return; } sfx('click'); startLevel(i); }; row.appendChild(d); });
+    el.appendChild(row); });
+  const ok=!!SAVE[LEVELS[4].id]; const fb=document.createElement('button'); fb.className='btn'+(ok?' red':''); fb.id='freeb'; fb.innerHTML=ok?'Free Gossip — make your own front page':'Free Gossip (finish chapter 1 to unlock)'; fb.onclick=()=>{ if(!ok){ sfx('nope'); return; } sfx('click'); startLevel('free'); };
+  const wrap=document.createElement('div'); wrap.style.textAlign='center'; wrap.appendChild(fb); el.appendChild(wrap);
+  const tot=LEVELS.reduce((a,L)=>a+(SAVE[L.id]||0),0); $('title').querySelector('.sub').innerHTML=`You are a piece of gossip. Every mouth you pass through changes you a little. Steer yourself into the right ear.<br><span style="color:var(--red)">★ ${tot} / ${LEVELS.length*3}</span>`; markSel(); }
+function ovItems(){ if(mode==='title') return [...document.querySelectorAll('#levels .lv, #freeb')]; if(mode==='intro') return [$('iGo')]; if(mode==='paper') return [...document.querySelectorAll('#pRow .btn')]; return []; }
+function markSel(){ document.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel')); const it=ovItems(); if(it.length&&kbActive) it[Math.max(0,Math.min(it.length-1,ovSel))].classList.add('sel'); }
+$('iGo').onclick=()=>{ sfx('click'); show(null); sfx('bell'); hud(); };
+$('bWait').onclick=()=>wait(); $('bHint').onclick=()=>useHint(); $('bUndo').onclick=()=>undo(); $('bMenu').onclick=()=>{ sfx('click'); menu(); }; $('bPrint').onclick=()=>printFree();
+$('mute').onclick=e=>{ e.stopPropagation(); toggleMute(); };
+function toggleMute(){ sndInit(); SND.on=!SND.on; SND.master.gain.setTargetAtTime(SND.on?.9:0,now(),.05); $('mute').textContent=SND.on?'♪ Sound':'♪ Muted'; }
+
+// ---------------------------------------------------------------- input
+let kbActive=false;
+function logical(e){ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]; }
+function hit(x,y){ if(!G) return null; let best=null, bd=1e9; for(const id of ids()){ const v=VIS[id], L=LOOK[id]; const hh=40*L.h+22; if(x>v.x-17&&x<v.x+17&&y>v.y-hh&&y<v.y+6){ const d=Math.abs(x-v.x); if(d<bd){ bd=d; best=id; } } } return best; }
+function wake(){ sndInit(); if(SND.ctx.state==='suspended') SND.ctx.resume(); musicStart(); }
+cv.addEventListener('pointermove',e=>{ if(mode!=='play') return; const [x,y]=logical(e); const h=hit(x,y); if(h!==hover){ hover=h; if(h&&reachable().includes(h)) sfx('tick'); card(); } kbActive=false; });
+cv.addEventListener('pointerdown',e=>{ wake(); if(mode!=='play') return; const [x,y]=logical(e); const h=hit(x,y); kbActive=false; if(h){ if(e.pointerType!=='mouse'&&hover!==h&&h!==G.L.target&&reachable().includes(h)){ hover=h; card(); sfx('tick'); return; } jump(h); } else { hover=null; card(); } });
+document.addEventListener('pointerdown',()=>wake(),{once:false});
+function act(k){ // shared by keyboard and controller: 'L','R','A','B','X','M','ESC'
+  kbActive=true;
+  if(k==='U'||k==='D'){ if(mode==='title'){ const it=ovItems(); ovSel=Math.max(0,Math.min(it.length-1,ovSel+(k==='D'?5:-5))); sfx('tick'); markSel(); return; } k=k==='D'?'R':'L'; }
+  if(mode==='play'){ const r=reachable(); hover=null; if(k==='H'){ useHint(); return; } if(k==='L'||k==='R'){ if(r.length){ selI=(selI+(k==='R'?1:r.length-1))%r.length; sfx('tick'); } card(); } else if(k==='A'){ if(r.length) jump(r[selI%r.length]); else wait(); } else if(k==='X') wait(); else if(k==='B') undo(); else if(k==='P') printFree(); else if(k==='ESC') menu(); return; }
+  const it=ovItems(); if(k==='L'||k==='R'){ ovSel=Math.max(0,Math.min(it.length-1,ovSel+(k==='R'?1:-1))); sfx('tick'); markSel(); } else if(k==='A'&&it[ovSel]) it[ovSel].click(); else if(k==='B'&&mode!=='title') { if(mode==='paper'&&!G.over) show(null); else menu(); } }
+// controller: D-pad / stick to choose, A to jump, X to wait, B to rewind, Start for menu
+let padPrev=[], stickHeld=0;
+function pollPad(dt){ const ps=navigator.getGamepads?navigator.getGamepads():[]; let p=null; for(const g of ps) if(g&&g.connected){ p=g; break; } if(!p) return; const b=p.buttons.map(x=>x&&(x.pressed||x.value>.5)); const pr=i=>b[i]&&!padPrev[i];
+  if(b.some(Boolean)) wake();
+  if(pr(14)) act('L'); if(pr(15)) act('R'); if(pr(12)) act('U'); if(pr(13)) act('D'); if(pr(0)) act('A'); if(pr(1)) act('B'); if(pr(2)) act('X'); if(pr(3)) act(G&&G.L.free?'P':'H'); if(pr(9)) act(mode==='play'?'ESC':'A');
+  const ax=p.axes[0]||0; if(Math.abs(ax)>.6){ if(stickHeld<=0){ act(ax>0?'R':'L'); stickHeld=.35; } else stickHeld-=dt; } else stickHeld=0; padPrev=b; }
+
+// ---------------------------------------------------------------- the loop
+function resize(){ const w=Math.min(innerWidth,innerHeight*16/9); stage.style.width=w+'px'; stage.style.setProperty('--u',(w/100)+'px'); if(MOBILE){ const sh=w*9/16; stage.style.setProperty('--u',(sh/42)+'px'); const ph=sh*.74, pw=Math.min(w*.92,ph*920/600); $('pcv').style.width=pw+'px'; $('pcv').style.height=(pw*600/920)+'px'; } const d=window.devicePixelRatio||1; cv.width=Math.round(w*d); cv.height=Math.round(w*9/16*d); buildBG(); if(typeof coachUpdate==='function') coachUpdate(); }
+addEventListener('resize',resize);
+let lastT=performance.now();
+function frame(now_){ const dt=Math.min(.05,(now_-lastT)/1000); lastT=now_; T+=dt; Q.sort((a,b)=>a.t-b.t); while(Q.length&&Q[0].t<=T){ const q=Q.shift(); q.fn(); }
+  musicTick(); ambTick(dt);
+  const sc=cv.width/W; cx.setTransform(1,0,0,1,0,0); const bf=(T/.15|0)%3; if(BG[bf]) cx.drawImage(BG[bf],0,0,cv.width,cv.height); cx.setTransform(sc,0,0,sc,0,0);
+  if(G){ const nt=Math.max(0,Math.min(1,(G.h-9)/7)); if(nt>0){ cx.fillStyle=`rgba(24,22,44,${nt*.32})`; cx.fillRect(0,0,W,H); R=rng(77); J=1; ink(cx,circ(890,250,16,14),true,`rgba(251,246,234,${nt})`,1.6); } }
+  if(G){ const r=reachable(); const sel=kbActive&&mode==='play'&&r.length?r[selI%r.length]:null; const order=ids().slice().sort((a,b)=>VIS[a].y-VIS[b].y);
+    // idle chatter
+    idleT-=dt; if(idleT<=0&&!busy&&mode==='play'){ idleT=3.5+Math.random()*3; const cand=ids().filter(k=>k!==G.c&&!VIS[k].bub); if(cand.length){ const k=cand[Math.random()*cand.length|0], ln=IDLE[k][Math.random()*IDLE[k].length|0]; VIS[k].bub={w:ln.split(' ').map(t=>[t,0]),t:T,d:2.4,idle:1}; } }
+    for(const id of order){ const v=VIS[id]; let walk=0; if(T<v.t0+.7){ const u=(T-v.t0)/.7, e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2; v.x=v.fx+(v.tx-v.fx)*e; v.y=v.fy+(v.ty-v.fy)*e; walk=u*Math.PI*6; } else { v.x=v.tx; v.y=v.ty; }
+      const can=r.includes(id), isT=id===G.L.target;
+      R=rng(id.length*97+id.charCodeAt(0)*13+bf); J=.9;
+      if(can){ cx.save(); cx.setLineDash([4,4]); cx.lineDashOffset=-T*20; cx.strokeStyle=(hover===id||sel===id)?RED:'rgba(212,32,44,.6)'; cx.lineWidth=(hover===id||sel===id)?2.4:1.6; cx.beginPath(); cx.ellipse(v.x,v.y+2,17,6,0,0,7); cx.stroke(); cx.restore(); }
+      else { cx.fillStyle='rgba(29,26,23,.15)'; cx.beginPath(); cx.ellipse(v.x,v.y+2,13,4,0,0,7); cx.fill(); }
+      const bob=(can&&!busy?Math.sin(T*5+id.length)*1.5:0)-(walk?Math.abs(Math.sin(walk))*3:0)+(v.shock?-Math.abs(Math.sin(T*20))*3:0);
+      cx.save(); if(!can&&id!==G.c&&!G.over&&mode==='play') cx.globalAlpha=.55; drawPerson(cx,v.x,v.y,id,{walk,bob,talk:T<(v.talkUntil||0)?T:0,arms:v.arms,shock:v.shock,look:RM.x}); cx.restore();
+      if(isT){ label(cx,'◎',v.x+15,v.y-40*LOOK[id].h-12,14,{b:1,col:RED}); } else { const ic=HABITS[CAST[id].habit].icon; cx.fillStyle=PAPER2; cx.beginPath(); cx.arc(v.x-16,v.y-4,6.5,0,7); cx.fill(); cx.strokeStyle=INK; cx.lineWidth=1; cx.stroke(); label(cx,ic,v.x-16,v.y-3.5,8,{b:1}); }
+      if(hover===id||sel===id){ label(cx,CAST[id].name,v.x,v.y+14,11,{b:1}); } }
+    // the rumour itself
+    if(RM.fly){ const f=RM.fly, u=Math.min(1,(T-f.t0)/f.d), e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2; RM.x=f.from[0]+(f.to[0]-f.from[0])*e; RM.y=f.from[1]+(f.to[1]-f.from[1])*e-Math.sin(u*Math.PI)*90; if(Math.random()<.7) FX.push({x:RM.x,y:RM.y,vx:0,vy:20,t:T,d:.4,k:'dot'}); }
+    else if(!G.over||true){ const tgt=G.over&&G.chain.length?G.last:G.c; const [hx,hy]=headPos(tgt); RM.x+=(hx-RM.x)*Math.min(1,dt*10); RM.y+=(hy-18+Math.sin(T*3)*3-RM.y)*Math.min(1,dt*10); }
+    RM.sq=Math.max(0,(RM.sq||0)-dt*4); const lk=hover||sel; drawRumour(cx,RM.x,RM.y,T,{sq:Math.sin(RM.sq*Math.PI)*1,lx:lk&&VIS[lk]?Math.max(-1,Math.min(1,(VIS[lk].x-RM.x)/80)):Math.sin(T*.7),shock:G.over&&key(G.S)!==(G.L.goal&&key(G.L.goal))&&!G.L.free,legs:!!RM.fly});
+    // bubbles (main retelling on top)
+    const bs=order.filter(id=>VIS[id].bub).sort((a,b)=>(VIS[a].bub.main?1:0)-(VIS[b].bub.main?1:0));
+    for(const id of bs){ const v=VIS[id], b=v.bub; const age=T-b.t; if(age>b.d){ v.bub=null; continue; } if(b.idle&&(busy||bs.some(k=>VIS[k].bub&&VIS[k].bub.main&&k!==id))) continue; const [hx,hy]=headPos(id); const a=Math.min(1,age*8,(b.d-age)*4);
+      bubble(cx,hx,hy-(id===G.c&&!b.main?24:20),b.w,{sz:b.main?14:b.idle?11:13,b:b.b,it:b.it||b.idle,col:b.idle?'#5a5146':INK,maxW:b.main?280:170,alpha:a,seed:id.length,footY:v.y}); } }
+  // effects
+  for(let i=FX.length-1;i>=0;i--){ const f=FX[i], a=(T-f.t)/f.d; if(a>=1){ FX.splice(i,1); continue; }
+    if(f.k==='dot'){ f.x+=f.vx*dt; f.y+=f.vy*dt; f.vy+=300*dt; cx.fillStyle=RED; cx.globalAlpha=1-a; cx.beginPath(); cx.arc(f.x,f.y,3*(1-a)+1,0,7); cx.fill(); cx.globalAlpha=1; }
+    else if(f.k==='stamp'){ cx.save(); cx.translate(f.x,f.y-a*30); cx.rotate(-.12); const s=a<.15?2-a/.15:1; cx.scale(s,s); cx.globalAlpha=a>.8?(1-a)*5:1; cx.font='900 15px Georgia,serif'; const tw=cx.measureText(f.txt).width+14; cx.strokeStyle=f.grey?FADE:RED; cx.lineWidth=2.5; cx.strokeRect(-tw/2,-12,tw,24); cx.fillStyle=f.grey?FADE:RED; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(f.txt,0,1); cx.restore(); } }
+  requestAnimationFrame(frame); }
+DOTS=mkDots('rgba(29,26,23,.35)',1); RDOTS=mkDots('rgba(90,0,10,.35)',1.1);
+const xs=document.createElement('style'); xs.textContent='.btn.sel{outline:.18em dashed var(--red);outline-offset:.2em}'; document.head.appendChild(xs);
+
+// ---------------------------------------------------------------- tutorial (chapter 1, stories 1 and 2 only)
+const TAPW=MOBILE?'Tap':'Click';
+let TUT=null;
+const TUT_INTRO={goat:[
+  {t:'rumour',x:'This red blob is <b>YOU</b> — a juicy rumour. Mrs. Crumb the baker is holding you right now.'},
+  {t:'#head',x:'This is what the rumour says <b>right now</b>. Every time somebody passes it on, they change it a little.'},
+  {t:'#goal',x:'Your mission: get <b>Mrs. Mayor</b> to hear <b>exactly</b> this sentence. Not one word different.'},
+  {t:'#clock',x:'Every move costs <b>one hour</b>. When the day runs out, the rumour dies of boredom.'}],
+ cakes:[
+  {t:'#goal',x:'This time Mrs. Mayor must hear that he <b>devoured three cakes</b>. One gossip won\'t be enough.'},
+  {t:'carrier',x:'Every gossip changes the rumour in their own way. The little icon by their feet tells you how: <b>＋</b> exaggerates, <b>?</b> forgets the first bit.'},
+  {t:null,x:'You can pass the rumour <b>back</b> to someone who already had it. And the <b>order</b> matters. Have a go!'}]};
+function startTut(L){ TUT=TUT_INTRO[L.id]?{i:0,list:TUT_INTRO[L.id],jumped:false,extra:[]}:null; }
+function coachUpdate(){ const co=$('coach'), ring=$('ring'); const hide=()=>{ co.style.display='none'; ring.style.display='none'; };
+  if(!TUT||!G||mode!=='play'||G.over) return hide();
+  if(G.L.id==='goat'&&G.jumps===1&&!TUT.jumped&&!busy){ TUT.jumped=true; TUT.extra.push({t:'#head',x:'See the <b style="color:#ff8f8f">red</b> words? That\'s what just changed: “the mayor\'s goat” became “the mayor”. Much juicier.'},{t:'#bUndo',x:'Made a mistake? <b>Rewind</b> takes back your last move. Use it as often as you like.'}); }
+  let st=null, next=false;
+  if(TUT.i<TUT.list.length){ st=TUT.list[TUT.i]; next=true; }
+  else if(TUT.extra.length){ st=TUT.extra[0]; next=true; }
+  else { if(busy) return hide(); const s=nextStep();
+    if(s===false) st={t:'#bUndo',x:`Oops — that can't work any more. ${TAPW} <b>Rewind</b>.`};
+    else if(s&&s.h>G.h) st={t:'#bWait',x:(G.jumps===0&&G.h===0?'Nobody useful is nearby. ':'Not yet! ')+`${TAPW} <b>Wait an hour</b> and watch everyone walk around.`};
+    else if(s){ const nm=CAST[s.id].name, isT=s.id===G.L.target;
+      if(MOBILE&&hover===s.id) st={t:'#cGo',x:isT?`It's perfect. ${TAPW} <b>Tell ${nm}</b>!`:`That's how ${nm} would tell it. ${TAPW} <b>Pass it to ${nm}</b>.`};
+      else st={t:'#who .pb[data-id="'+s.id+'"]',x:isT?`<b>${nm}</b> is here, and the rumour is PERFECT! ${TAPW} her name to deliver it.`:`<b>${nm}</b> is nearby. ${HABITS[CAST[s.id].habit].icon} ${HABITS[CAST[s.id].habit].name}! `+(MOBILE?`${TAPW} the name to see what ${nm} would say.`:`Hover over the name to see what ${nm} would say, then click it.`)}; } }
+  if(!st) return hide();
+  co.querySelector('.ct').innerHTML='<span class="tl">TUTORIAL</span>'+st.x; $('coachNext').style.display=next?'':'none'; co.style.display='block'; placeCoach(st.t); }
+function placeCoach(t){ const co=$('coach'), ring=$('ring'), sr=stage.getBoundingClientRect(); let r=null;
+  if(t==='rumour'||t==='carrier'){ const sx=sr.width/W; const [x,y]=t==='rumour'?[RM.x,RM.y]:[VIS[G.c].x,VIS[G.c].y-24]; const rad=(t==='rumour'?28:36)*sx; r={left:x*sx-rad,top:y*sx-rad,width:rad*2,height:rad*2}; }
+  else if(t){ const el=document.querySelector(t); if(el&&el.offsetParent!==null){ const b=el.getBoundingClientRect(); r={left:b.left-sr.left,top:b.top-sr.top,width:b.width,height:b.height}; } }
+  if(r){ const pad=5; Object.assign(ring.style,{display:'block',left:(r.left-pad)+'px',top:(r.top-pad)+'px',width:(r.width+pad*2)+'px',height:(r.height+pad*2)+'px'}); } else ring.style.display='none';
+  const cw=co.offsetWidth, chh=co.offsetHeight; let x,y;
+  if(!r){ x=(sr.width-cw)/2; y=(sr.height-chh)/2; } else { x=r.left+r.width/2-cw/2; const below=r.top+r.height/2<sr.height*.5; y=below?r.top+r.height+16:r.top-chh-16; }
+  co.style.left=Math.max(8,Math.min(sr.width-cw-8,x))+'px'; co.style.top=Math.max(8,Math.min(sr.height-chh-8,y))+'px'; }
+$('coachNext').onclick=()=>{ sfx('click'); if(TUT.i<TUT.list.length) TUT.i++; else TUT.extra.shift(); coachUpdate(); };
+
+resize(); buildLevels(); $('hud').style.visibility='hidden'; requestAnimationFrame(frame);
+// for automated testing
+window.__R={get G(){return G}, jump, wait, undo, startLevel, show, act, get mode(){return mode}, get busy(){return busy}, LEVELS, par};
+
+</script></body></html>
